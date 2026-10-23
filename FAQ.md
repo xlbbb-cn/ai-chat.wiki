@@ -129,6 +129,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Fires in another session | Use the notice to insert the prompt into the current input |
 | Duplicate timers | Call `timer_list` before `timer_set` |
 | Sub-agent cannot set a timer | By design; only the main agent has timer tools |
+| System still sleeps | The lock is best-effort: Linux needs a desktop D-Bus service; lid close and battery policy still suspend |
 
 ## Updates
 

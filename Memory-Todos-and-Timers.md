@@ -112,7 +112,7 @@ Some tasks cannot finish in one turn: a 30-minute log collection, a long build, 
 3. If a reply is streaming, the message is queued and sent when idle.
 4. If you moved to another session, it does not hijack the current chat; a notice offers to insert the prompt into the current input box.
 5. Timers survive an app restart: pending entries are mirrored to `timers.json`, re-armed at startup, and overdue ones fire immediately.
-6. While a timer is pending, the app asks the OS to stay awake (`sleep-lock`).
+6. While a timer is pending — or any chat turn is still running — the app holds a shared `sleep-lock` that asks the OS not to idle-suspend (Windows `SetThreadExecutionState`, macOS IOPM assertion, Linux D-Bus inhibit). The lock is released once the last timer is gone and the turn has finished; failures are logged and never block the timer.
 
 ### Timer bar
 
@@ -120,7 +120,8 @@ Above the input:
 
 - label;
 - countdown (`mm:ss` or `h:mm:ss`);
-- cancel button.
+- cancel button;
+- a **Sleep blocked** badge while the sleep lock is held.
 
 ### Write a good message
 

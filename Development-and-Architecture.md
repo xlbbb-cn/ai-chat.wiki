@@ -80,6 +80,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 | `todo-state` | backend → frontend | Live todo updates |
 | `skill-loaded` | backend → frontend | Skill loaded |
 | `timer-state` / `timer-fired` | backend → frontend | Timers |
+| `sleep-lock` | backend → frontend | System-awake lock state (badge above the input) |
 | `agent-plan-start` / `agent-task-start` / `agent-task-token` / `agent-task-done` / `agent-task-error` / `agent-aggregate-done` | backend → frontend | Orchestration progress |
 | `confirm-required` | backend → frontend | Risk confirmation |
 | `workspace-changed` | backend → frontend | Workspace switch |

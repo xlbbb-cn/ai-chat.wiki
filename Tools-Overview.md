@@ -80,7 +80,7 @@ Stored in `config.auto_accept_confirm_kinds`. `"*"` also covers `external_agent`
 - Tool calls are grouped into a "Completed N tool calls" card; expand it to see each step's input/output/duration.
 - Very large tool results keep the **first 6,000 characters + last 2,000 characters**, with a truncation marker in the middle. The model can re-read a smaller range.
 - `todos` changes are mirrored live into a todo card in the assistant message.
-- `run_shell` serve processes appear under **Tools → Background serve processes** with state, pid, uptime, recent output and a stop button.
+- `run_shell` serve processes appear under **Tools → Background serve processes** with state, pid, uptime, recent output and a stop button. They live only for the chat turn that started them: at turn end the app stops every tree, verifies the exit and logs the result.
 - Every tool call is written to the interaction log; see [Monitoring and Logs](Monitoring-and-Logs).
 
 ## Recommended enable order

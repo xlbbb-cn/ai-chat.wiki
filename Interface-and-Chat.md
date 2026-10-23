@@ -145,7 +145,7 @@ When the assistant creates a delayed task with `timer_set`, a timer bar appears 
 - Click `×` to cancel.
 - A timer belongs to the session that created it. If it fires while you are in another session, a notice offers to insert its prompt into the current input box.
 - Pending timers are mirrored to `timers.json`; after an app restart they are re-armed, and overdue ones fire immediately.
-- While timers are pending or a reply is streaming, the app asks the OS to stay awake.
+- While timers are pending or a reply is streaming, the app asks the OS to stay awake; a **Sleep blocked** badge on this bar shows while that lock is held. It only covers idle system sleep — the display may still dim, and lid close or battery policy can still suspend.
 
 See [Memory, Todos and Timers](Memory-Todos-and-Timers).
 

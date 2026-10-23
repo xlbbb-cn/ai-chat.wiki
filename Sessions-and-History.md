@@ -21,7 +21,7 @@ The search box matches:
 
 - session titles;
 - `session_id`;
-- message content (SQLite full-text-ish search; typing is debounced by 180 ms).
+- message content (SQLite content search; typing is debounced by 180 ms).
 
 The default title comes from the first user message. For multimodal messages the text part is used; if there is only an attachment, it shows "(attachment)".
 

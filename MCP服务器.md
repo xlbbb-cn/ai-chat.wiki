@@ -1,3 +1,5 @@
+[English](MCP-Servers) · **简体中文** · [中文目录](简体中文)
+
 MCP（Model Context Protocol）服务器把外部工具和数据源接进对话。启用后，服务器的工具会以普通 function 的形式出现在模型工具列表里，模型可以像调用内置工具一样调用它们。
 
 配置保存在应用数据目录的 `mcp_servers.json`，不随工作区切换；但 stdio 服务器的工作目录是**当前工作区**。

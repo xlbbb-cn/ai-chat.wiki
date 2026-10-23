@@ -1,29 +1,32 @@
 **AI Chat Wiki**
 
-**开始使用**
-- [首页](Home)
-- [快速开始](快速开始)
-- [安装与构建](安装与构建)
+**Get started**
+- [Home](Home)
+- [Quick Start](Quick-Start)
+- [Installation and Build](Installation-and-Build)
 
-**核心功能**
-- [界面与聊天](界面与聊天)
-- [会话与历史](会话与历史)
-- [工作区与本地数据](工作区与本地数据)
-- [技能](技能)
-- [工具总览](工具总览)
-- [文件与命令](文件与命令)
-- [记忆待办与定时器](记忆待办与定时器)
-- [知识图谱](知识图谱)
-- [MCP服务器](MCP服务器)
-- [子智能体](子智能体)
+**Core features**
+- [Interface and Chat](Interface-and-Chat)
+- [Sessions and History](Sessions-and-History)
+- [Workspace and Data](Workspace-and-Data)
+- [Skills](Skills)
+- [Tools Overview](Tools-Overview)
+- [Files and Commands](Files-and-Commands)
+- [Memory, Todos and Timers](Memory-Todos-and-Timers)
+- [Knowledge Graph](Knowledge-Graph)
+- [MCP Servers](MCP-Servers)
+- [Sub-Agents](Sub-Agents)
 
-**配置与运维**
-- [提示词与上下文](提示词与上下文)
-- [配置与备份](配置与备份)
-- [监控与日志](监控与日志)
-- [更新](更新)
-- [安全与边界](安全与边界)
+**Operations**
+- [Prompts and Context](Prompts-and-Context)
+- [Configuration and Backup](Configuration-and-Backup)
+- [Monitoring and Logs](Monitoring-and-Logs)
+- [Updates](Updates)
+- [Security and Boundaries](Security-and-Boundaries)
 
-**开发者**
-- [开发与架构](开发与架构)
-- [常见问题](常见问题)
+**Developer**
+- [Development and Architecture](Development-and-Architecture)
+- [FAQ](FAQ)
+
+**Language**
+- [简体中文](简体中文)

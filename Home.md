@@ -1,100 +1,109 @@
-**把任意 OpenAI 兼容模型变成工作区感知的桌面智能体 —— Skills、工具、子智能体，以及一份本地可审计的请求日志。**
+**English** · [简体中文](简体中文)
 
-AI Chat 是一个 Tauri 2 + Rust + React 的桌面 AI 客户端。它不绑定模型厂商：只要接口兼容 OpenAI Chat Completions，就可以接入。聊天之外，它把「工作区」交给智能体：技能、文件、命令、记忆、待办、定时器、MCP 服务器和子智能体都在同一个目录边界内运行，并把每次请求与工具调用记录在本地。
+**Turn any OpenAI-compatible model into a workspace-aware desktop agent — Skills, tools, sub-agents, and a local, auditable request log.**
 
-> 本 Wiki 按 **AI Chat v2.1.0** 编写。界面文案以简体中文为准；代码标识符、文件名和配置键保持英文原样。
+AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
 
-## 5 分钟上手
+> This Wiki documents **AI Chat v2.1.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
 
-1. **安装并启动**：从 [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest) 下载对应平台安装包并打开。macOS 首次启动需右键 → 打开。
-2. **配置模型**：打开「设置 → API 与模型」，填写基础地址与 API 密钥，点「从 API 获取模型」，选择模型并保存。
-3. **选择工作区**：在「设置 → 工作区与配置」选择你的项目目录。AI Chat 会在其中创建隐藏的 `.data/` 保存会话、技能、记忆和待办。
-4. **开始对话**：在输入框输入消息，Enter 发送，Shift+Enter 换行。需要让模型动手时，再到「工具」里开启文件操作或命令执行。
+Typical use cases:
 
-更完整的首次配置见 [快速开始](快速开始)。
+- multi-model switching and prompt engineering;
+- contextual conversations with searchable history;
+- semi-automated tasks that combine local commands, files and web scraping;
+- MCP integration and tool-ecosystem expansion.
 
-## 功能地图
+## 5-minute quick start
 
-| 你想做的事 | 去哪里看 |
+1. **Install and launch**: download the installer for your platform from [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest). On macOS, right-click the app → Open the first time.
+2. **Configure a model**: open **Settings → API & Model**, enter the base URL and API key, click **Fetch Models From API**, pick a model and save.
+3. **Choose a workspace**: open **Settings → Workspace & Profiles** and select your project directory. AI Chat creates a hidden `.data/` folder there for chats, skills, memory and todos.
+4. **Start chatting**: type a message and press Enter; Shift+Enter inserts a newline. Enable tools from the **Tools** panel when you want the model to act on local files or run commands.
+
+See [Quick Start](Quick-Start) for the full first-run walkthrough.
+
+## Feature map
+
+| What you want to do | Page |
 | --- | --- |
-| 安装、首次配置、接入模型 | [快速开始](快速开始) |
-| 本地开发、打包、发布 | [安装与构建](安装与构建) |
-| 聊天、模型参数、附件、思考深度、上下文 | [界面与聊天](界面与聊天) |
-| 新建/搜索/收藏/归档/分支会话 | [会话与历史](会话与历史) |
-| 切换工作区，理解 `.data` 与应用数据目录 | [工作区与本地数据](工作区与本地数据) |
-| 写一个技能，控制它的工具与命令 | [技能](技能) |
-| 开启工具、理解风险等级与确认弹窗 | [工具总览](工具总览) |
-| 读写文件、执行命令、后台 serve | [文件与命令](文件与命令) |
-| 记忆、待办清单、延时定时器 | [记忆待办与定时器](记忆待办与定时器) |
-| 连接 Neo4j 知识图谱 | [知识图谱](知识图谱) |
-| 接入 MCP 服务器 | [MCP服务器](MCP服务器) |
-| 配置 LLM / CLI / 云端子智能体 | [子智能体](子智能体) |
-| 系统提示词、上下文压缩、推理参数 | [提示词与上下文](提示词与上下文) |
-| config.json、配置方案、导入导出 | [配置与备份](配置与备份) |
-| 请求监控、工具日志、任务监视器 | [监控与日志](监控与日志) |
-| 应用内更新与手动升级 | [更新](更新) |
-| 路径边界、权限、密钥安全 | [安全与边界](安全与边界) |
-| 代码结构、命令、CI、路线图 | [开发与架构](开发与架构) |
-| 遇到问题 | [常见问题](常见问题) |
+| Install, configure an API, first chat | [Quick Start](Quick-Start) |
+| Build from source, package, publish | [Installation and Build](Installation-and-Build) |
+| Chat, model parameters, attachments, reasoning, context | [Interface and Chat](Interface-and-Chat) |
+| New/search/favorite/archive/fork sessions | [Sessions and History](Sessions-and-History) |
+| Switch workspaces, understand `.data` and app data | [Workspace and Data](Workspace-and-Data) |
+| Write a skill, restrict its tools and commands | [Skills](Skills) |
+| Enable tools, understand risk levels and confirmations | [Tools Overview](Tools-Overview) |
+| Read/write files, run commands, background serve | [Files and Commands](Files-and-Commands) |
+| Memory, todos, delayed timers | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
+| Connect a Neo4j knowledge graph | [Knowledge Graph](Knowledge-Graph) |
+| Add MCP servers | [MCP Servers](MCP-Servers) |
+| Configure LLM / CLI / cloud sub-agents | [Sub-Agents](Sub-Agents) |
+| System prompt, context compression, reasoning | [Prompts and Context](Prompts-and-Context) |
+| `config.json`, profiles, export/import | [Configuration and Backup](Configuration-and-Backup) |
+| Request monitor, tool logs, mission monitor | [Monitoring and Logs](Monitoring-and-Logs) |
+| In-app updates and manual upgrades | [Updates](Updates) |
+| Path boundaries, permissions, key safety | [Security and Boundaries](Security-and-Boundaries) |
+| Code structure, commands, CI, roadmap | [Development and Architecture](Development-and-Architecture) |
+| Something is broken | [FAQ](FAQ) |
 
-## 为什么是 AI Chat
+## Why AI Chat
 
-聊天本身并不难。AI Chat 把重点放在三件更容易被忽略的事上：给智能体一个真实的工作区、给它一组可用的本地工具、给每次调用留下可审计的记录，同时不强调一个预设人格。
+Chat is the easy part. AI Chat focuses on three things that are easy to miss: giving the agent a real workspace, giving it usable local tools, and keeping an auditable record of every call — without imposing a persona.
 
-| 能力 | **AI Chat** | Cherry Studio | Chatbox | LM Studio |
+| Capability | **AI Chat** | Cherry Studio | Chatbox | LM Studio |
 | --- | :---: | :---: | :---: | :---: |
-| **技能沙箱** —— 每个工作区独立的 `.data/skills`，根目录锚定到技能自己的 `SKILL.md` | ✅ | ◐ 智能体工作区 | — | — |
-| **内置智能体工具** —— 三级记忆（`session` / `user` / `repo`）、定时器、待办 | ✅ | ◐ 计划任务 | — | — |
-| **智能体运行时** —— LLM、本机 CLI 或远程云端，均在应用内配置 | ✅ | ◐ LLM 智能体 | — | — |
-| **提示词所有权** —— 不注入默认人格；你的系统消息是基底，只追加工具/技能说明 | ✅ | ◐ 助手提示词 | ◐ 提示词库 | ◐ 每模型提示词 |
-| **本地请求审计** —— 请求体、tokens、延迟、状态、错误 | ✅ | ◐ 仅历史 | ◐ 仅历史 | ◐ 历史 + 服务端日志 |
-| **知识图谱** —— Neo4j 工具 | ✅ | — | — | — |
+| **Skill sandbox** — per-workspace `.data/skills`, root pinned to its `SKILL.md` | ✅ | ◐ agent workspaces | — | — |
+| **Built-in agent utilities** — 3-level memory (`session` / `user` / `repo`), timers, todos | ✅ | ◐ scheduled tasks | — | — |
+| **Agent runtime** — LLM, local CLI or remote cloud, configured in-app | ✅ | ◐ LLM agents | — | — |
+| **Prompt ownership** — no default persona; your system message is the base, tool/skill guidance is appended | ✅ | ◐ assistant prompts | ◐ prompt library | ◐ per-model prompt |
+| **Local request audit** — body, tokens, latency, status, errors | ✅ | ◐ history only | ◐ history only | ◐ history + server log |
+| **Knowledge graph** — Neo4j-backed tool | ✅ | — | — | — |
 
-<sub>✅ 内置 · ◐ 部分或相近能力 · — 未提供。基于 2026 年 10 月的公开文档。</sub>
+<sub>✅ built in · ◐ partial or adjacent · — not offered. Based on public documentation as of October 2026.</sub>
 
-## README 章节对照
+## README coverage
 
-| README 章节 | 对应页面 |
+| README section | Wiki page |
 | --- | --- |
-| Why AI Chat / Introduction | 本页 |
-| Core Features → Chat | [界面与聊天](界面与聊天)、[会话与历史](会话与历史) |
-| Core Features → Sub-Agent Orchestration | [子智能体](子智能体) |
-| Core Features → Skill System | [技能](技能) |
-| Core Features → Tool System | [工具总览](工具总览)、[文件与命令](文件与命令)、[记忆待办与定时器](记忆待办与定时器)、[知识图谱](知识图谱) |
-| Core Features → MCP Management | [MCP服务器](MCP服务器) |
-| Core Features → Local Persistence & Operations | [工作区与本地数据](工作区与本地数据)、[配置与备份](配置与备份)、[监控与日志](监控与日志) |
-| First Principles Design | [开发与架构](开发与架构#设计原则) |
-| Tech Stack & Architecture | [开发与架构](开发与架构#技术栈与架构) |
-| Quick Start | [快速开始](快速开始) |
-| Build & Installation | [安装与构建](安装与构建) |
-| Configuration | [配置与备份](配置与备份) |
-| Project Structure | [开发与架构](开发与架构#项目结构)、[工作区与本地数据](工作区与本地数据) |
-| Security & Boundaries | [安全与边界](安全与边界) |
-| Development Roadmap | [开发与架构](开发与架构#路线图) |
-| License | [开发与架构](开发与架构#许可证) |
+| Why AI Chat / Introduction | This page |
+| Core Features → Chat | [Interface and Chat](Interface-and-Chat), [Sessions and History](Sessions-and-History) |
+| Core Features → Sub-Agent Orchestration | [Sub-Agents](Sub-Agents) |
+| Core Features → Skill System | [Skills](Skills) |
+| Core Features → Tool System | [Tools Overview](Tools-Overview), [Files and Commands](Files-and-Commands), [Memory, Todos and Timers](Memory-Todos-and-Timers), [Knowledge Graph](Knowledge-Graph) |
+| Core Features → MCP Management | [MCP Servers](MCP-Servers) |
+| Core Features → Local Persistence & Operations | [Workspace and Data](Workspace-and-Data), [Configuration and Backup](Configuration-and-Backup), [Monitoring and Logs](Monitoring-and-Logs) |
+| First Principles Design | [Development and Architecture](Development-and-Architecture#design-principles) |
+| Tech Stack & Architecture | [Development and Architecture](Development-and-Architecture#stack-and-architecture) |
+| Quick Start | [Quick Start](Quick-Start) |
+| Build & Installation | [Installation and Build](Installation-and-Build) |
+| Configuration | [Configuration and Backup](Configuration-and-Backup) |
+| Project Structure | [Development and Architecture](Development-and-Architecture#project-structure), [Workspace and Data](Workspace-and-Data) |
+| Security & Boundaries | [Security and Boundaries](Security-and-Boundaries) |
+| Development Roadmap | [Development and Architecture](Development-and-Architecture#roadmap) |
+| License | [Development and Architecture](Development-and-Architecture#license) |
 
-## 设计原则
+## Design principles
 
-AI Chat 把桌面智能体拆成四个不可再分的问题：如何稳定拿到模型输出、如何让模型作用于本机、如何划清风险边界、如何保证可复现与可调试。对应的选择是：
+AI Chat reduces a desktop agent to four irreducible problems: how to reliably obtain model output, how to let the model act on the local world, how to draw clear risk boundaries, and how to keep everything reproducible and debuggable.
 
-- **最小依赖闭包**：模型调用统一走 OpenAI 兼容接口，不锁定厂商。
-- **能力与权限解耦**：聊天默认可用；工具按需开启；技能可以进一步收紧工具和命令。
-- **本地优先可观测**：配置、历史、请求日志都在本地，便于审计和复现。
-- **显式安全边界**：技能目录隔离、工具白名单、工作区路径约束。
-- **可替换架构**：前端、后端命令、模型服务、知识图谱后端都可以替换。
+- **Minimal dependency closure**: model calls go through OpenAI-compatible APIs, so there is no vendor lock-in.
+- **Capabilities decoupled from permissions**: chat works by default; tools are opt-in; skills can narrow them further.
+- **Local-first observability**: configuration, history and request logs stay local.
+- **Explicit security boundaries**: skill directory isolation, tool allowlists and workspace path constraints.
+- **Replaceable architecture**: frontend, command layer, model service and graph backend are modular.
 
-一句话：**大模型负责认知与规划，本地工具负责执行与验证，应用框架负责边界与记录。**
+In one sentence: **the model handles cognition and planning, local tools handle execution and verification, and the application framework handles boundaries and records.**
 
-## 约定
+## Conventions
 
-- 文中「设置 → API 与模型」指主界面右上角「设置」中的分区。
-- 路径默认相对于**当前工作区根目录**；`./` 就是工作区根目录。
-- 命令示例以 Windows PowerShell 为主；macOS / Linux 的差异会单独标注。
-- 工具、配置键、事件名等技术标识符保持英文，便于在 `config.json` 和代码中搜索。
+- **Settings → API & Model** refers to the sections in the Settings panel.
+- Paths are relative to the **current workspace root** unless stated otherwise; `./` is the workspace root.
+- Commands show Windows PowerShell first; macOS/Linux differences are called out.
+- Tool names, config keys and event names stay in English so they are easy to search in `config.json` and the source.
 
-## 相关链接
+## Links
 
-- 仓库：<https://github.com/xlbbb-cn/ai-chat>
-- 最新发布：<https://github.com/xlbbb-cn/ai-chat/releases/latest>
-- 问题反馈：<https://github.com/xlbbb-cn/ai-chat/issues>
-- 许可证：GPL-2.0-only（见仓库 `LICENSE`）
+- Repository: <https://github.com/xlbbb-cn/ai-chat>
+- Latest release: <https://github.com/xlbbb-cn/ai-chat/releases/latest>
+- Issues: <https://github.com/xlbbb-cn/ai-chat/issues>
+- License: GPL-2.0-only (see `LICENSE` in the repository)

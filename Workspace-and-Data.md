@@ -1,0 +1,153 @@
+**English** · [简体中文](简体中文) · [中文版：工作区与本地数据](工作区与本地数据)
+
+The workspace is AI Chat's core boundary: skills, memory, todos, chat history and the relative paths used by file tools all resolve against it. Switching the workspace switches the whole state.
+
+## What a workspace is
+
+- A normal directory on disk, usually your project root.
+- File tools, command execution, CLI sub-agents and stdio MCP servers start there.
+- The app creates a hidden `.data/` folder inside it for workspace-level state.
+- The title bar shows the folder name; the native window title is `AI Chat — <full path>`.
+
+## Default location and changing it
+
+| Case | Path |
+| --- | --- |
+| `workspace_dir` unset | `<app data>/workspace/` |
+| Custom | **Settings → Workspace & Profiles → Workspace Directory** |
+
+App data directories:
+
+| Platform | Path |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\ai-chat\` |
+| macOS | `~/Library/Application Support/ai-chat/` |
+| Linux | `~/.local/share/ai-chat/` |
+
+**Reset** clears `config.workspace_dir` and returns to the default workspace.
+
+### What happens on switch
+
+After saving a new workspace:
+
+1. The app closes the current SQLite connection and opens `<new workspace>/.data/chat.db`.
+2. History, request monitor, interaction logs and agent missions switch to the new database.
+3. Skills and their enablement switch to the new workspace's `.data/skills` and `skills.status`.
+4. Memory and todos switch to the new workspace's `.data/memory` and `.data/todos`.
+5. Running stdio MCP children are stopped; the next tool call respawns them in the new workspace.
+6. The history panel re-queries and the title bar updates.
+
+> Switching does not move the old `.data` folder. To migrate, copy it or use **Export Profile / Restore Profile**.
+
+## `.data` layout
+
+```text
+<workspace>/
+  .data/                       (hidden; managed by the app)
+    chat.db                    SQLite: history / api_requests / interaction_log / agent_missions …
+    memory/
+      user/<key>.md            user-scope long-term memory
+      repo/<key>.md            repo-scope long-term memory
+    todos/
+      <session_id>/
+        .active                active list id
+        lists/<list_id>.json   list contents
+    skills/
+      <folder>/skill.md        skills (also accepts SKILL.md)
+    skills.status              skill enablement and metadata for this workspace
+```
+
+On Windows the folder has the hidden attribute; on macOS/Linux the dot prefix hides it.
+
+### The assistant cannot touch `.data`
+
+- `file_actions` list/search skip `.data`;
+- any write, rename, move or delete below `.data` is rejected;
+- the only exception is `.data/skills` when **Self-evolution mode** is enabled, and protected files get `.bak.N` backups before mutation;
+- the workspace root itself cannot be deleted or overwritten.
+
+This prevents the model from accidentally deleting the database, memory or todos.
+
+## App data directory
+
+Application-level files do not live in the workspace:
+
+| File | Contents |
+| --- | --- |
+| `config.json` | Model, API, tools, workspace, appearance, log retention |
+| `mcp_servers.json` | MCP server definitions |
+| `sub_agents.json` | Sub-agents + orchestration |
+| `profiles.json` | In-app **Profiles** |
+| `timers.json` | Pending delay timers |
+| `app.log` | Debug-build logs (release builds do not write it by default) |
+| `workspace/` | Default workspace |
+
+Full config fields: [Configuration and Backup](Configuration-and-Backup).
+
+## Workspaces and Git
+
+If the workspace is a Git repository:
+
+```gitignore
+.data/
+```
+
+`.data` holds the chat database, memory, todos and skill enablement — local state that should not be committed. If you want to share skill sources, keep them in the repository and copy them into `.data/skills`, or distribute them through a profile export.
+
+## Workspace vs. profiles vs. backup
+
+| Mechanism | Scope | Includes skills? | Use |
+| --- | --- | --- | --- |
+| Workspace | One directory | Yes (`.data/skills`) | Daily project isolation |
+| Profiles | App-level `profiles.json` | **No** | Quickly switch tools, sub-agents, MCP |
+| Export zip | App + current workspace | Yes | Move machines, full backup |
+
+Profiles store `selected_tools`, sub-agents, orchestration and MCP servers. Skill selection is workspace state and is not part of a profile.
+
+## Migrating a workspace
+
+### Option A: full export/import (recommended)
+
+1. Open the app in the old workspace.
+2. Title-bar `⋯` → **Export Profile…**, save the zip.
+3. Open the app on the new machine/workspace.
+4. `⋯` → **Restore Profile…**, choose the zip.
+5. Import applies `config.json` first (which may switch the workspace), then restores `workspace/` state into the new workspace.
+
+See [Configuration and Backup](Configuration-and-Backup) for the zip contents and current import limitations.
+
+### Option B: manual copy
+
+Close the app, then:
+
+```text
+copy <old workspace>/.data  →  <new workspace>/.data
+```
+
+Open the app in the new workspace. Useful when you only want state, not app config.
+
+## Disk usage
+
+Main sources:
+
+- chat history in `chat.db`;
+- `api_requests` and `interaction_log` (full request bodies can be large);
+- memory and skill files (usually small).
+
+Controls:
+
+- **Settings → Runtime & Debug → Log retention days** (30/90 days; `0` = forever);
+- Interaction Monitor → **Compact database** prunes expired logs and runs `VACUUM`;
+- delete unneeded history sessions.
+
+Chat history is never pruned automatically.
+
+## FAQ
+
+| Symptom | Explanation |
+| --- | --- |
+| `.data` is invisible in Explorer/Finder | Windows hidden attribute; show hidden items or use a terminal |
+| The assistant says `.data` does not exist | Normal: list/search skip it and mutations are rejected |
+| Skills disappeared after switching workspaces | Skills are per workspace; switch back or copy them |
+| First MCP tool call after switching is slow | stdio servers were stopped and are respawned in the new workspace |
+| Can I recover a deleted workspace? | Only from an export zip or backup; back up first |

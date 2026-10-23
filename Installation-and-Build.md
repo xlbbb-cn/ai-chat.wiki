@@ -1,0 +1,212 @@
+**English** · [简体中文](简体中文) · [中文版：安装与构建](安装与构建)
+
+This page has two parts: installing/upgrading for end users, and running, checking and packaging from source for developers. If you only want to use the app, read "End-user installation".
+
+## End-user installation
+
+### Windows
+
+The recommended option is the NSIS installer from GitHub Releases:
+
+1. Open [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest).
+2. Download `AI-Chat-Windows-x64-setup.exe`.
+3. Run the installer and follow the wizard.
+4. Alternatively, use the `.msi`.
+
+Package manager:
+
+```powershell
+winget install Leonard.AIChat
+```
+
+> The winget manifest is still under review; use the installer if the command fails.
+
+### macOS
+
+- Apple Silicon: `AI-Chat-macOS-Apple-Silicon.dmg`
+- Intel: `AI-Chat-macOS-Intel.dmg`
+
+Open the `.dmg` and drag the app into **Applications**. Builds are ad-hoc signed, so the first launch requires right-click → **Open**, or **System Settings → Privacy & Security → Open Anyway**.
+
+### Linux
+
+- Universal: `AI-Chat-Linux-x86_64.AppImage`
+
+  ```bash
+  chmod +x AI-Chat-Linux-x86_64.AppImage
+  ./AI-Chat-Linux-x86_64.AppImage
+  ```
+
+- Debian/Ubuntu: `.deb`, `sudo apt install ./AI-Chat-*.deb`
+- Fedora/RHEL: `.rpm`, `sudo rpm -i AI-Chat-*.rpm`
+
+### Upgrading
+
+Installed builds check the latest **published** GitHub Release on startup and show a banner when a newer version exists. You can also check manually under **Settings → About & Updates**. See [Updates](Updates).
+
+## Run from source
+
+### Requirements
+
+| Dependency | Version / notes |
+| --- | --- |
+| Node.js | 20.19+ or 22.12+ |
+| Rust | stable, preferably installed via rustup |
+| Tauri CLI | 2.x |
+| Windows | MSVC toolchain (Visual Studio Build Tools with Desktop development with C++) |
+| macOS | Xcode Command Line Tools |
+| Linux | Tauri 2 WebKitGTK dependencies, see below |
+
+On Debian/Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential curl wget file libssl-dev \
+  libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+```
+
+### Install dependencies
+
+```bash
+npm install
+cargo install tauri-cli --version "^2"
+```
+
+### Development mode
+
+```bash
+npm run tauri dev
+```
+
+This starts Vite on fixed port `1420` (`strictPort: true`), compiles the Rust side and launches Tauri. Closing the app also stops Vite.
+
+Frontend only:
+
+```bash
+npm run dev
+```
+
+Then open `http://localhost:1420`. In a plain browser there is no Tauri IPC, so file dialogs, window controls, MCP and similar features do not work.
+
+### Checks and tests
+
+```bash
+# Frontend type check
+npx tsc --noEmit
+
+# Frontend production build (does not require a git tag)
+npx vite build
+
+# Rust check
+cargo check --manifest-path src-tauri/Cargo.toml
+
+# Rust unit tests (tools module: dispatcher, todos, timer, …)
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+When changing UI, check both light and dark themes and `prefers-reduced-motion`. The visual spec is `DESIGN.md`: colors, radii, shadows and motion must use the tokens in `src/App.css`.
+
+### China / restricted networks: Cargo mirror
+
+If Cargo cannot fetch dependencies, override the source:
+
+```bash
+cargo check --manifest-path src-tauri/Cargo.toml \
+  --config 'source.crates-io.replace-with="rsproxy-sparse"' \
+  --config 'source.rsproxy-sparse.registry="sparse+https://rsproxy.cn/index/"'
+```
+
+The checked-in `.cargo/config.toml` may point at the USTC mirror; CI deletes it because GitHub runners cannot reach it.
+
+## Production build
+
+```bash
+npm run tauri build
+```
+
+Artifacts:
+
+```text
+src-tauri/target/release/bundle/
+```
+
+| Platform | Bundles |
+| --- | --- |
+| Windows | `.msi`, NSIS `-setup.exe` |
+| macOS | `.app`, `.dmg` (current architecture) |
+| Linux | `.AppImage`, `.deb`, `.rpm` |
+
+### Important: a git tag is required
+
+`npm run build` (and the `beforeBuildCommand` of `tauri build`) runs `sync-version:git-tag`, which reads the **newest git tag** and writes it to:
+
+- `package.json`
+- `src-tauri/Cargo.toml`
+- `src-tauri/tauri.conf.json`
+
+Without a tag, the build fails. Create one first:
+
+```bash
+git tag v2.1.1
+git push origin v2.1.1
+```
+
+Or set the version manually:
+
+```bash
+node scripts/sync-version.cjs --version 2.1.1
+```
+
+Other version-sync commands:
+
+```bash
+node scripts/sync-version.cjs --from-git-tag
+node scripts/sync-version.cjs --bump patch
+npm run sync-version:git-tag
+npm run sync-version:bump-patch
+```
+
+> To verify frontend styles only, use `npx tsc --noEmit && npx vite build`, not `npm run build`.
+
+## GitHub Actions release
+
+`.github/workflows/release.yml` is triggered by:
+
+- pushing a `v*` tag;
+- or manual `workflow_dispatch` (build only, no release; useful as a smoke test).
+
+```bash
+git tag v2.1.1
+git push origin v2.1.1
+```
+
+The workflow builds on 4 runners:
+
+| Runner | Target |
+| --- | --- |
+| `macos-latest` | `aarch64-apple-darwin` |
+| `macos-latest` | `x86_64-apple-darwin` |
+| `ubuntu-22.04` | Linux x86_64 |
+| `windows-latest` | Windows x64 |
+
+Behavior:
+
+- **The tag drives the version**: the workflow fails fast if the pushed tag is not the newest tag.
+- **The release is published, not a draft**: `releaseDraft: false`; the Release becomes visible as soon as the first platform finishes, and remaining assets upload afterwards.
+- **macOS is ad-hoc signed**: `APPLE_SIGNING_IDENTITY='-'`; replace with real signing/notarization secrets for distribution.
+- **winget submission**: `.github/workflows/winget.yml` waits for the NSIS `-setup.exe` and submits it to `microsoft/winget-pkgs` via `winget-releaser`. Requires the `WINGET_TOKEN` secret and a `winget-pkgs` fork under `xlbbb-cn`.
+- **CI does not use the China mirror**: the workflow runs `rm -f .cargo/config.toml`.
+- **Drafts are invisible to the update check**: `GET /releases` never returns drafts.
+
+## Build troubleshooting
+
+| Symptom | Cause / fix |
+| --- | --- |
+| `npm run build` says no git tag | Create a tag first, or use `npx vite build` for the frontend only |
+| `tauri dev` fails because the port is busy | Vite uses fixed `1420` with `strictPort`; free the port |
+| Windows linker errors | Install MSVC Build Tools and use `x86_64-pc-windows-msvc`, not GNU |
+| Missing WebView2 | Install the Edge WebView2 Runtime |
+| Linux cannot find `webkit2gtk-4.1` | Install the Tauri 2 WebKitGTK dependencies |
+| macOS blocks the first launch | Right-click → Open, or allow it in Privacy & Security |
+| Cargo fetch timeouts | Use the rsproxy override or configure a proxy |
+| Versions are inconsistent | Run `node scripts/sync-version.cjs --from-git-tag` |

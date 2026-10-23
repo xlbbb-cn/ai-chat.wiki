@@ -1,5 +1,7 @@
 **English** · [简体中文](简体中文)
 
+![AI Chat — big models plan, local tools execute](https://raw.githubusercontent.com/xlbbb-cn/ai-chat/main/docs/banner.png)
+
 **Turn any OpenAI-compatible model into a workspace-aware desktop agent — Skills, tools, sub-agents, and a local, auditable request log.**
 
 AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.

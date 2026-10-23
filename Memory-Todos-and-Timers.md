@@ -11,8 +11,28 @@ These three tools let the agent continue beyond a single turn: remember conclusi
 | `session` | Process memory | Current session; cleared on app restart | Task context, in-progress notes |
 | `user` | `<workspace>/.data/memory/user/<key>.md` | Across sessions, per workspace | User preferences, general insights |
 | `repo` | `<workspace>/.data/memory/repo/<key>.md` | Across sessions, per workspace | Codebase conventions, build commands, project facts |
+| `evolution` | `<workspace>/.data/memory/evolution/<key>.md` | Across sessions, per workspace | Verified, reusable facts — see below |
 
 > `user` is "user-level" but still stored inside the current workspace's `.data`. It does **not** cross workspaces. Switching workspaces switches memory.
+
+### The `evolution` scope (self-evolution mode)
+
+The fourth scope exists **only while self-evolution mode is on**. It is the assistant's own long-term notebook for facts it has *verified* and that must survive across sessions:
+
+- the **runtime environment** — which interpreter is the default one (`python` vs `python3`), the package manager, the shell, the path to a project interpreter;
+- the **correct way to operate a tool** — how to drive the browser, how to run the project's tests, the exact command that works;
+- the **file locations you use often** — important paths, output directories, config files.
+
+Two things make it more than a folder:
+
+1. **It is injected into the system prompt** (as *VERIFIED FACTS*, up to ~4,000 characters), so the assistant reuses what it learned instead of rediscovering it every session.
+2. **Automatic conclusion recording** goes here instead of `repo` while the mode is on.
+
+The scope is rejected when the mode is off:
+
+```text
+Error: the 'evolution' memory scope is only available while self-evolution mode is on.
+```
 
 ### Actions
 
@@ -24,27 +44,29 @@ These three tools let the agent continue beyond a single turn: remember conclusi
 | `search` | `query` | Search keys and content |
 | `delete` | `key` | Delete an entry |
 
-`scope: "all"` runs `get` / `list` / `search` across all three scopes and returns a merged view; `add` and `delete` **must** use a concrete scope.
+`scope: "all"` runs `get` / `list` / `search` across all scopes and returns a merged view; `add` and `delete` **must** use a concrete scope. With self-evolution mode on, the fan-out also covers the `evolution` scope.
 
 ### Automatic conclusion recording
 
-When the memory tool is enabled, the backend also checks the final answer at the end of each turn. If it contains clear conclusion markers (e.g. "the root cause", "the fix is", "we decided", or Chinese equivalents) and the model did not call `memory` itself, the app writes the answer to repo memory:
+When the memory tool is enabled, the backend also checks the final answer at the end of each turn. If it contains clear conclusion markers (e.g. "the root cause", "the fix is", "we decided", or Chinese equivalents) and the model did not call `memory` itself, the app writes the answer to a file-backed scope:
 
 ```text
-<workspace>/.data/memory/repo/conclusion-<session>-<timestamp>.md
+<workspace>/.data/memory/repo/conclusion-<session>-<timestamp>.md      ← normal mode
+<workspace>/.data/memory/evolution/conclusion-<session>-<timestamp>.md ← self-evolution mode
 ```
 
-This prevents "we solved it and forgot", but repo memory grows with conversations. Review it with `memory list scope="repo"` and delete stale entries.
+This prevents "we solved it and forgot", but the scope grows with conversations. Review it with `memory list scope="repo"` (or `scope="evolution"`) and delete stale entries.
 
-### Do not edit memory files directly
+### Memory files and file_actions
 
-Memory files are managed by the app; the format and index are maintained by the `memory` tool. Use `memory add/delete`, not `file_actions`; `.data/memory` is protected anyway.
+Memory files live in `<workspace>/.data/memory/`, which is inside the workspace — so `file_actions` can read and write them like any other file. Prefer the `memory` tool anyway: it keeps the key → file mapping, the tags and the merged listing consistent. The one thing `file_actions` must never touch is `.data/chat.db`.
 
 ### Examples
 
 ```text
 memory add scope="user" key="response-style" content="The user prefers concise Chinese answers: conclusion first, then reasons."
 memory add scope="repo" key="build" content="Frontend check: npx tsc --noEmit && npx vite build. Rust: cargo check."
+memory add scope="evolution" key="python-default" content="The default interpreter on this machine is `python` (3.12), not `python3`."
 memory search scope="all" query="build"
 ```
 
@@ -168,6 +190,7 @@ A typical long task:
 | --- | --- |
 | Memory not found | Scope; workspace switched; session memory cleared on restart |
 | `scope: "all"` cannot add | By design; add/delete need a concrete scope |
+| `evolution` scope rejected | Self-evolution mode is off; the scope only exists while it is on |
 | Todo card not updating | Is the Todos tool enabled? Did the model call `todos`? |
 | Timer did not fire | Is the app running? Does `timers.json` exist? Was the session deleted? |
 | Timer fired in another session | Normal; use **Insert into input** in the notice |

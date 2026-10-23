@@ -69,7 +69,9 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | `use_skill` says not found | Folder/frontmatter `name` mismatch; current workspace? |
 | Changes do not apply in the same session | Loaded skills are not reloaded; start a new chat or re-enable |
 | Command rejected | The executable is not in the `allowed-commands` union |
-| Cannot edit skill files | Read-only by default; enable self-evolution mode |
+| `run_cmd` refuses a program | It only runs PATH-resolved names; use `run_shell` for a path |
+| The assistant rewrote a skill on its own | Self-evolution mode is on; check `.data/skills/*/*.bak.N` |
+| File Actions / Memory are greyed out | Self-evolution mode owns these two tools |
 | Wrong name after importing a zip | The frontmatter `name` is authoritative |
 | Skill toggle is lost | `skills.status` migration or the directory was deleted |
 
@@ -81,8 +83,9 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Confirmation dialog never appears / hangs | Check for a pending `ConfirmDialog`; after 120 seconds it counts as denied |
 | Confirmed but still not executed | Read the tool result; a path or allowlist may have blocked it |
 | `Path ... outside the workspace` | `file_actions` cannot leave the workspace; use `run_shell` |
-| `.data` write rejected | App-managed; skills need self-evolution mode |
+| `.data/chat.db` write rejected | The workspace database is protected — the file tools could only truncate or delete it |
 | Pipes do not work in `run_cmd` | Use `run_shell` |
+| `run_cmd` rejects an absolute path | It only runs PATH-resolved program names; use `run_shell` |
 | Command timed out | Raise `timeout_seconds` (max 3600) or use serve |
 | serve disappears next turn | Serve trees are killed at turn end; run long-lived services outside the app |
 | Patch fails | Context lines do not match; re-read and copy them exactly |

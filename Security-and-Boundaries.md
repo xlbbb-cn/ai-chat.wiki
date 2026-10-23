@@ -10,9 +10,18 @@ The main risks are not "a malicious model" but:
 - prompt injection (web pages, files, MCP responses) inducing dangerous commands;
 - auto-accept being left on, so dangerous commands run unchecked;
 - third-party MCP servers executing code with your permissions;
-- API keys, database passwords and business data ending up in logs or exports.
+- API keys, database passwords and business data ending up in logs or exports;
+- the assistant rewriting its own instructions in self-evolution mode.
 
 ## Path boundaries
+
+The three execution tools have deliberately different scopes:
+
+| Tool | Where it may reach | How it is bounded |
+| --- | --- | --- |
+| `file_actions` | The workspace root, **including** the hidden `.data` folder | Path sandbox — no escape hatch |
+| `run_cmd` | One PATH-resolved program | Name check + risk assessment |
+| `run_shell` | Anywhere, including outside the workspace | Risk assessment + confirmation |
 
 ### `file_actions`
 
@@ -21,14 +30,17 @@ The main risks are not "a malicious model" but:
 - absolute paths outside the workspace, `../` escapes and rooted paths (`/etc`, `C:\`) are rejected;
 - canonicalizes paths and checks symlinks;
 - cannot write/delete/rename the workspace root itself;
-- `.data` writes/moves/deletes are rejected (skill self-evolution is the exception);
-- protected skill files get `.bak.N` backups before modification.
+- **`.data` is part of the workspace** — it is listed, searched, read and written like any other folder, so the assistant can look up and manage its own skills, memories and todo lists;
+- the **one exception** is the workspace database (`.data/chat.db` and its `-wal` / `-shm` / `-journal` sidecars): `file_actions` could only truncate or delete it, never rewrite it, so it is rejected — it holds the chat history, the request monitor, the interaction log and the agent missions;
+- the one skills root (`./.data/skills`) cannot be deleted as a whole;
+- everything under the skills root gets a `.bak.N` backup before it is overwritten or deleted.
 
 ### `run_cmd` / `run_shell`
 
 - processes start in the workspace root;
+- `run_cmd` runs a **bare program name** that the OS resolves through `PATH` (`python`, `python3`, `git`, …); absolute and relative paths are rejected before the risk assessment runs;
 - `run_shell` scripts can `cd` elsewhere; the tool does not prevent it;
-- path boundaries rely on risk assessment and confirmation, not a sandbox;
+- path boundaries for the shell rely on risk assessment and confirmation, not a sandbox;
 - use `run_shell` for external paths and expect higher risk levels.
 
 ### MCP
@@ -55,7 +67,8 @@ Notes:
 
 - `allowed-commands` is currently enforced only on `run_cmd`; `run_shell` still goes through risk confirmation;
 - sub-agents' panel only offers the three execution tools; `timer` is always filtered;
-- MCP tools are not controlled by `selected_tools`; only the server enable switch controls them.
+- MCP tools are not controlled by `selected_tools`; only the server enable switch controls them;
+- **self-evolution mode overrides the first layer**: `file_actions` and `memory` are forced on and cannot be switched off, by the panel, a profile, a backup restore or a hand-edited `config.json`.
 
 ## Risk levels and confirmations
 
@@ -95,8 +108,8 @@ The skill root is the folder containing `SKILL.md`:
 - `skill_read` can only read inside that folder;
 - `../` escapes are rejected;
 - paths in the body are relative to the skill root;
-- skill directories are read-only by default, preventing the model from rewriting its own instructions;
-- **Self-evolution mode** allows writes to `.data/skills` and creates backups.
+- there is exactly **one** skill root per workspace, `<workspace>/.data/skills` — it is computed in a single place in the backend, so a second location cannot be introduced;
+- **Self-evolution mode** lets the assistant write, extend and delete skills under that root, and creates `.bak.N` backups for everything it touches.
 
 ### Prompt injection
 
@@ -150,6 +163,7 @@ Recommendations:
 ## Known limitations
 
 - `run_shell` cwd is not restricted to the workspace; scripts can `cd` out.
+- `file_actions` can write into `.data` (skills, memory, todos, skill status); only the workspace database is protected.
 - MCP and CLI/cloud agents are not inside the workspace sandbox.
 - `allowed-commands` is enforced only on `run_cmd`.
 - Risk assessment is a static rule set, not a runtime sandbox; obfuscated commands may evade the score.

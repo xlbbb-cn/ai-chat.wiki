@@ -55,7 +55,7 @@ AI Chat configuration has two layers:
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `selected_tools` | string[] | `[]` | Enabled tool ids |
-| `self_evolution_mode` | boolean | `false` | Allow the assistant to write `.data/skills` |
+| `self_evolution_mode` | boolean | `false` | Let the assistant evolve its own skills; forces `file_actions` + `memory` on |
 | `workspace_dir` | string? | empty | Absolute workspace path; empty = default |
 | `kg_engine` | string? | `neo4j` | Knowledge graph engine |
 | `neo4j_uri` | string? | `bolt://localhost:7687` | Neo4j Bolt endpoint |
@@ -70,6 +70,8 @@ file_actions, run_cmd, run_shell, memory, todo_list, timer, knowledge_graph
 ```
 
 Alias: `todo`. `todo_list` is exposed to the model as `todos`.
+
+> `self_evolution_mode: true` **forces** `file_actions` and `memory` into `selected_tools`. The app rewrites the selection on every save and on startup, so the Tools panel, a profile, a backup restore or a hand-edited `config.json` cannot switch them off while the mode is on. It also unlocks the `evolution` memory scope and lets the assistant install, edit and delete skills under `<workspace>/.data/skills`.
 
 `auto_accept_confirm_kinds` values:
 

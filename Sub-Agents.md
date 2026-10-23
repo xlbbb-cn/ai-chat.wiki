@@ -70,7 +70,7 @@ The number next to **Agents** in the toolbar is the number of enabled agents.
 8. Allowed tools: check a subset of `file_actions` / `run_cmd` / `run_shell`; **All** / **None** shortcuts are available.
 9. Save and enable.
 
-The panel only offers those three execution tools; `timer` is always filtered. `memory` / `todos` / `knowledge_graph` belong to the main agent and are not regular sub-agent capabilities.
+The panel only offers those three execution tools; `timer` is always filtered. `memory` / `todos` / `knowledge_graph` belong to the main agent and are not regular sub-agent capabilities — with one exception: in **self-evolution mode** a sub-agent additionally receives `file_actions` and `memory`, because it may evolve skills and must be able to record what it learned.
 
 > `sub_agents.json` also has an `allowed_skills` field, but the panel does not expose it and the run path does not filter skills by it; skills are loaded by the main agent.
 

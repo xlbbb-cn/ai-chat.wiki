@@ -6,15 +6,37 @@ Tools are the "what can the model do to the local world" switches. All built-in 
 
 | Panel name | Config id | Tool(s) seen by the model | Purpose | Tutorial |
 | --- | --- | --- | --- | --- |
-| File Actions | `file_actions` | `file_actions` | Read/write/search/patch/rename/delete workspace files | [Files and Commands](Files-and-Commands) |
-| Run Command | `run_cmd` | `run_cmd` | Execute one executable directly (no shell) | [Files and Commands](Files-and-Commands) |
+| File Actions | `file_actions` | `file_actions` | Read/write/search/patch/rename/delete files inside the workspace (including `.data`) | [Files and Commands](Files-and-Commands) |
+| Run Command | `run_cmd` | `run_cmd` | Run one PATH-resolved program directly (no shell) | [Files and Commands](Files-and-Commands) |
 | Run Script | `run_shell` | `run_shell` | Run PowerShell/Bash scripts, including background serve | [Files and Commands](Files-and-Commands) |
-| Memory | `memory` | `memory` | Three scopes: session / user / repo | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
+| Memory | `memory` | `memory` | Four scopes: session / user / repo / evolution | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Todos | `todo_list` (alias `todo`) | `todos` | Session-level plan and progress | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Timer | `timer` | `timer_set` / `timer_list` / `timer_cancel` | Resume the chat later | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Knowledge Graph | `knowledge_graph` | `knowledge_graph` | Execute Neo4j Cypher | [Knowledge Graph](Knowledge-Graph) |
 
 The state is stored in `config.selected_tools`; changes apply to the next request without a restart.
+
+## Tool scopes
+
+The three execution tools have deliberately different boundaries:
+
+| Tool | Where it may reach | How it is audited |
+| --- | --- | --- |
+| `file_actions` | Inside the workspace root only, **including** the hidden `.data` folder. The one exception is the workspace database (`.data/chat.db`), which cannot be modified. | Path sandbox: absolute paths outside the workspace, `../` escapes and symlink escapes are rejected |
+| `run_cmd` | One program resolved through the `PATH` environment variable (`python`, `python3`, `git`, …). Absolute and relative paths are refused. | Risk assessment L0–L6, confirmation for L0–L3, skill `allowed-commands` union |
+| `run_shell` | Anywhere: the script starts in the workspace but may `cd` out and run anything | Risk assessment L0–L6, confirmation for L0–L3, syntax gate |
+
+See [Files and Commands](Files-and-Commands) and [Security and Boundaries](Security-and-Boundaries).
+
+## Self-evolution mode forces two tools on
+
+**Settings → Workspace & Profiles → Enable Self-evolution Mode** does not only unlock the skill folder — it also **forces `file_actions` and `memory` on**:
+
+- the two switches in the Tools panel are shown locked (checked, greyed out, marked *Required*);
+- the backend enforces the same invariant (`AppConfig::effective_tools()`), so the Tools panel, a profile, a backup restore or a hand-edited `config.json` cannot switch them off;
+- `use_skill` is advertised even when no skill is enabled yet, so a skill the assistant just wrote can be loaded in the same turn.
+
+Turning the mode off leaves the selection alone — the tools simply become optional again.
 
 ## Auto-injected tools
 
@@ -22,14 +44,14 @@ These are not controlled by the Tools panel; they depend on context:
 
 | Tool | When it appears |
 | --- | --- |
-| `use_skill` | The session has enabled skills |
+| `use_skill` | The session has enabled skills — or self-evolution mode is on |
 | `skill_read` | An enabled/loaded skill directory is accessible |
 | `call_subagent` | **Agents → Automatic orchestration** is on and at least one sub-agent is enabled |
 | MCP tools | At least one MCP server is enabled under **MCP**; names come from the server |
 | `todos` | The Todos tool is enabled |
 | `timer_*` | The Timer tool is enabled |
 
-Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` / `knowledge_graph` belong to the main agent.
+Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` / `knowledge_graph` belong to the main agent. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` — it may evolve skills and must be able to remember what it learned.
 
 ## Risk levels L0–L6
 

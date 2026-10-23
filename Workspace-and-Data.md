@@ -43,30 +43,32 @@ After saving a new workspace:
 
 ```text
 <workspace>/
-  .data/                       (hidden; managed by the app)
+  .data/                       (hidden; part of the workspace)
     chat.db                    SQLite: history / api_requests / interaction_log / agent_missions …
     memory/
       user/<key>.md            user-scope long-term memory
       repo/<key>.md            repo-scope long-term memory
+      evolution/<key>.md       evolution-scope memory (self-evolution mode only)
     todos/
       <session_id>/
         .active                active list id
         lists/<list_id>.json   list contents
     skills/
-      <folder>/skill.md        skills (also accepts SKILL.md)
+      <folder>/skill.md        the one skills root (also accepts SKILL.md)
     skills.status              skill enablement and metadata for this workspace
 ```
 
 On Windows the folder has the hidden attribute; on macOS/Linux the dot prefix hides it.
 
-### The assistant cannot touch `.data`
+### `.data` is inside the workspace
 
-- `file_actions` list/search skip `.data`;
-- any write, rename, move or delete below `.data` is rejected;
-- the only exception is `.data/skills` when **Self-evolution mode** is enabled, and protected files get `.bak.N` backups before mutation;
-- the workspace root itself cannot be deleted or overwritten.
+The assistant's file tools reach `.data` like any other folder:
 
-This prevents the model from accidentally deleting the database, memory or todos.
+- `file_actions` lists, searches, reads **and writes** it — the assistant can look up its own skills, memories and todo lists, and manage them directly;
+- the **one exception** is the workspace database (`.data/chat.db` plus its `-wal` / `-shm` / `-journal` sidecars). `file_actions` could only truncate or delete it, never rewrite it, so it is rejected — it holds the chat history, the request monitor, the interaction log and the agent missions;
+- the workspace root itself still cannot be deleted or overwritten.
+
+Use the app's own panels (history, monitor, memory, todos, skills) for those files where they exist — they keep the formats and indices consistent. The database has no such panel, which is exactly why it is protected.
 
 ## App data directory
 
@@ -147,7 +149,8 @@ Chat history is never pruned automatically.
 | Symptom | Explanation |
 | --- | --- |
 | `.data` is invisible in Explorer/Finder | Windows hidden attribute; show hidden items or use a terminal |
-| The assistant says `.data` does not exist | Normal: list/search skip it and mutations are rejected |
+| The assistant says `.data` does not exist | It lists it like any other folder — ask it to `list ./.data` |
+| `file_actions` refuses `.data/chat.db` | The workspace database is protected: the file tools could only truncate or delete it |
 | Skills disappeared after switching workspaces | Skills are per workspace; switch back or copy them |
 | First MCP tool call after switching is slow | stdio servers were stopped and are respawned in the new workspace |
 | Can I recover a deleted workspace? | Only from an export zip or backup; back up first |

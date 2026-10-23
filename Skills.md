@@ -16,10 +16,11 @@ Skills are **workspace-scoped**: each workspace has its own set and enablement s
     skill.md
 ```
 
-- The only skill root is `<workspace>/.data/skills`.
+- The only skill root is `<workspace>/.data/skills`. There is exactly one — it is computed in a single place in the backend, so a second location cannot be introduced.
 - One subdirectory per skill; the folder name may differ from the frontmatter `name`.
 - Resolution tries the folder name first, then scans every skill's frontmatter `name`. A zip-extracted `gracker-writing-main/` declaring `name: gracker-writing` still resolves as `gracker-writing`.
 - Both `skill.md` and `SKILL.md` are accepted.
+- Backup folders left behind by a deletion (`demo.bak.1`) are not scanned as skills.
 
 ## Create a skill with the panel
 
@@ -140,12 +141,16 @@ allowed-commands:
 
 ## Self-evolution mode
 
-**Settings → Workspace & Profiles → Enable Self-evolution Mode**:
+**Settings → Workspace & Profiles → Enable Self-Evolution Mode**:
 
-- allows the assistant to write `.data/skills` through `file_actions`;
-- creates `<filename>.bak.N` backups before modifying protected files;
+- lets the assistant **install, extend, edit and delete skills itself** through `file_actions` — `mkdir` a folder, `write` / `patch` its `skill.md`, `move` to reorganise, `delete` to remove;
+- the one skill root is `<workspace>/.data/skills` — there is no second skills location, and the assistant is told so;
+- creates `<filename>.bak.N` backups before modifying or deleting anything under that root (`demo.bak.1` for a whole folder);
 - marks the source as `self-evolution` in `skills.status`;
-- turning it off makes skill directories read-only again.
+- **forces the `file_actions` and `memory` tools on** — they are locked in the Tools panel and cannot be switched off, not by the panel, not by a profile, not by a hand-edited `config.json`;
+- opens a dedicated `evolution` memory scope for verified facts (see [Memory, Todos and Timers](Memory-Todos-and-Timers));
+- injects the recorded facts into the system prompt, so the assistant reuses them instead of rediscovering them;
+- the assistant can load a skill it just wrote with `use_skill`, even before you enable it in the panel.
 
 This is a high-risk switch: the model can change its own instructions. Use it briefly in a controlled workspace and inspect the `.bak` files and `git diff` afterwards.
 
@@ -188,5 +193,7 @@ You are the release owner. Do this in order:
 | `use_skill` says not found | Folder/frontmatter `name` mismatch; are you in the current workspace? |
 | Changes do not take effect in the same session | Loaded skills are not reloaded; start a new chat or re-enable |
 | Command rejected | The executable is not in the `allowed-commands` union |
-| Cannot edit skill files | Skill directories are read-only by default; use self-evolution mode |
+| `run_cmd` refuses a program | `run_cmd` only runs PATH-resolved names — use `run_shell` for a path |
+| The assistant rewrote a skill on its own | Self-evolution mode is on; check `.data/skills/*/*.bak.N` |
+| The Tools panel greys out File Actions / Memory | Self-evolution mode owns these two tools; they cannot be switched off while it is on |
 | Wrong name after importing a zip | The frontmatter `name` is authoritative; the folder can differ |

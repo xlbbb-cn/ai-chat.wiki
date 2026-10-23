@@ -54,8 +54,9 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 
 | Capability | **AI Chat** | Cherry Studio | Chatbox | LM Studio |
 | --- | :---: | :---: | :---: | :---: |
-| **Skill sandbox** — per-workspace `.data/skills`, root pinned to its `SKILL.md` | ✅ | ◐ agent workspaces | — | — |
-| **Built-in agent utilities** — 3-level memory (`session` / `user` / `repo`), timers, todos | ✅ | ◐ scheduled tasks | — | — |
+| **Skill sandbox** — one skill root per workspace (`.data/skills`), root pinned to its `SKILL.md` | ✅ | ◐ agent workspaces | — | — |
+| **Self-evolution** — the assistant installs/edits/deletes its own skills and keeps verified facts in a dedicated memory scope | ✅ | — | — | — |
+| **Built-in agent utilities** — 4-level memory (`session` / `user` / `repo` / `evolution`), timers, todos | ✅ | ◐ scheduled tasks | — | — |
 | **Agent runtime** — LLM, local CLI or remote cloud, configured in-app | ✅ | ◐ LLM agents | — | — |
 | **Prompt ownership** — no default persona; your system message is the base, tool/skill guidance is appended | ✅ | ◐ assistant prompts | ◐ prompt library | ◐ per-model prompt |
 | **Local request audit** — body, tokens, latency, status, errors | ✅ | ◐ history only | ◐ history only | ◐ history + server log |

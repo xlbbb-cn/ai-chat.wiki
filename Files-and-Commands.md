@@ -5,10 +5,18 @@ These three tools operate at different levels:
 | Tool | Good for | Not for |
 | --- | --- | --- |
 | `file_actions` | Read, write, search, patch, rename, delete workspace files | Access outside the workspace; running commands |
-| `run_cmd` | Run one executable, e.g. `git status`, `npm test` | Pipes, redirection, `&&`, variable expansion |
+| `run_cmd` | Run one PATH-resolved program, e.g. `git status`, `npm test` | Pipes, redirection, `&&`, variable expansion, absolute paths |
 | `run_shell` | PowerShell/Bash scripts, pipes, loops, builds, background serve | Bypassing risk assessment |
 
 All three start in the **workspace root**. `run_shell` scripts can `cd` elsewhere themselves, but path operations are still subject to risk assessment; `file_actions` has no "outside the workspace" escape hatch.
+
+## The three scopes at a glance
+
+| Tool | Where it may reach | Audit |
+| --- | --- | --- |
+| `file_actions` | The workspace root, **including** the hidden `.data` folder (skills, memory, todos, skill status). The workspace database `.data/chat.db` is the single exception and cannot be modified. | Path sandbox — no escape hatch |
+| `run_cmd` | One program the OS resolves through `PATH` — a bare name like `python`, `python3`, `git`. Absolute and relative paths are **rejected**. | Risk L0–L6 + confirmation + skill allowlist |
+| `run_shell` | Anywhere, including outside the workspace | Risk L0–L6 + confirmation + syntax gate |
 
 ## `file_actions`
 
@@ -18,7 +26,7 @@ All three start in the **workspace root**. `run_shell` scripts can `cd` elsewher
 | --- | --- | --- |
 | `read` | `path` | Read a file; optional `start_line` / `end_line` (1-based, inclusive) |
 | `write` | `path`, `content` | Overwrite; creates parent directories |
-| `list` | `path` | List a directory; skips `.data` |
+| `list` | `path` | List a directory (`.data` included) |
 | `search` | `path`, `query` | Built-in search engine; no external `rg` needed |
 | `mkdir` | `path` | Create directories recursively |
 | `patch` | `path`, `patch` | Apply a unified diff; located by content, not line numbers |
@@ -40,11 +48,10 @@ Absolute paths are accepted only if they are inside the workspace root; `../`, `
 ### Path and protection rules
 
 - The workspace root itself cannot be written, renamed or deleted.
-- `.data/` is app-managed hidden state:
-  - `list` and `search` skip it;
-  - writes/moves/deletes are rejected;
-  - the only exception is `.data/skills` when self-evolution mode is on.
-- Protected skill files get `<filename>.bak.N` backups before modification.
+- `.data/` is **inside the workspace**, so it is listed, searched, read and written like any other folder — the assistant can look up its own skills, memories and todo lists, and manage them directly.
+- The one exception is the workspace database (`.data/chat.db` plus its `-wal` / `-shm` / `-journal` sidecars): `file_actions` could only truncate or delete it, never rewrite it, so it is rejected. Losing it would destroy the chat history, the request monitor, the interaction log and the agent missions.
+- The one skills root (`./.data/skills`) cannot be deleted as a whole — target a skill folder instead.
+- Every file or folder under the skills root gets a `.bak.N` backup before it is overwritten or deleted: `skill.md.bak.1` for a file, `demo.bak.1` for a whole folder. Backups are a safety net, not a permission — they are created whatever the mode.
 - Paths are canonicalized and symlink-checked; symlinks pointing outside the workspace are rejected.
 
 ### Search parameters
@@ -113,7 +120,7 @@ Returns `+N / -M lines across K hunk(s)` and the full diff.
 
 ## `run_cmd`
 
-Runs one executable directly, without a shell.
+Runs one program directly, without a shell.
 
 ```json
 {
@@ -124,7 +131,8 @@ Runs one executable directly, without a shell.
 
 Behavior:
 
-- The first word is the executable; the rest are arguments.
+- **The program must be a bare name that the OS resolves through `PATH`** — `python`, `python3`, `git`, `npm`, `node`, `cargo`, `curl`. Absolute paths (`C:\Python\python.exe`, `/usr/bin/python3`) and relative paths (`.\build\tool.exe`, `sub/tool`) are **rejected** before the risk assessment even runs. Use `run_shell` when a path is really needed.
+- The first word is the program; the rest are arguments.
 - Quotes and backslash escapes are supported.
 - **No** pipes, redirection, `&&`, `||`, `$VAR` or glob expansion — use `run_shell` for those.
 - Working directory: workspace root.
@@ -161,7 +169,7 @@ Parameters:
 Behavior:
 
 - The script starts with `Set-Location` / `cd` to the workspace root.
-- The script may `cd` elsewhere; the tool does not restrict the shell's cwd.
+- **The script has full freedom**: it may `cd` anywhere and run anything. The only gate is the risk engine — every script is scored and, for L0–L3, confirmed before it runs.
 - Output is returned as-is (ANSI color codes are **not** stripped for `run_shell`; CLI sub-agents do strip them).
 - Process trees are killed on timeout, Stop and app exit.
 - Hidden window on Windows; own process group on Unix.
@@ -236,7 +244,9 @@ For multi-page scraping or article extraction, prefer the MCP fetch server (see 
 | Error | Cause / fix |
 | --- | --- |
 | `Path ... is outside the workspace root` | `file_actions` cannot leave the workspace; use `run_shell` and accept the risk prompt |
-| `The workspace .data directory is managed by the application` | Do not edit `.data`; skill writes need self-evolution mode |
+| `The workspace database (.data/chat.db) is managed by the application` | The chat database is the one file `file_actions` may not modify; use the app's own history/monitor panels |
+| `The skills root itself cannot be modified or deleted` | Delete a skill folder (`.data/skills/<name>`), not the skills root |
+| `run_cmd only runs programs that PATH resolves` | Use a bare program name (`python`), or switch to `run_shell` for an absolute path |
 | `Command 'xxx' is not in this skill's allowed-commands list` | The skill command allowlist does not include the executable |
 | `Syntax gate blocked` | Script syntax error; fix the reported line/column |
 | `Execution rejected by user` | You denied the confirmation; the model sees the reason |

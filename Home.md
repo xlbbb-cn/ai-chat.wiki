@@ -86,6 +86,8 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 
 ## Design principles
 
+The core intent: reason from first principles, return freedom to the user (tools, LLM API, prompts), and keep the interface minimal and professional.
+
 AI Chat reduces a desktop agent to four irreducible problems: how to reliably obtain model output, how to let the model act on the local world, how to draw clear risk boundaries, and how to keep everything reproducible and debuggable.
 
 - **Minimal dependency closure**: model calls go through OpenAI-compatible APIs, so there is no vendor lock-in.

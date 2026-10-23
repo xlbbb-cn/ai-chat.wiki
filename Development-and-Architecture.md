@@ -87,6 +87,8 @@ For people who want to read, modify or release the code. Regular users do not ne
 
 ## Design principles
 
+The core intent: reason from first principles, return freedom to the user (tools, LLM API, prompts), and keep the interface minimal and professional.
+
 1. **Minimal dependency closure**: all model calls go through OpenAI-compatible APIs.
 2. **Capabilities decoupled from permissions**: chat by default; tools opt-in; skills narrow them.
 3. **Local-first observability**: config, history and request logs stay local.

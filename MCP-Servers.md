@@ -123,6 +123,16 @@ Notes:
 - The app routes calls to the right server and executes `tools/call`.
 - Every call writes an MCP diagnostic log entry and an interaction log entry.
 
+### Who owns the server process
+
+| Caller | Process pool |
+| --- | --- |
+| Main chat | One warmup pool (`mcp_children`), spawned at startup and reused; a `workspace_dir` switch stops the stdio children so the next call respawns them in the new workspace |
+| `llm` sub-agent with `enable_mcp` | Its own `AgentMcpSession` per task — spawned at task start, shut down on success, error, max iterations or Stop |
+| A background MCP call (`run_in_background`) | A short-lived isolated process per call, because the shared pool serialises on one mutex and caps a round trip at 10 s |
+
+The two pools never share children, so the main chat and parallel tasks cannot stall each other.
+
 ## Diagnostic logs
 
 Click the **Logs** button on a server:
@@ -149,6 +159,7 @@ tools/call failed: ...
 - Remote servers receive the arguments you send; do not put unnecessary secrets in arguments.
 - `auth_token` and `env` are stored in plaintext in `mcp_servers.json`.
 - Only enable servers you trust; third-party MCP servers may execute arbitrary code.
+- A background MCP call runs in its own short-lived process; it is still bound to the current turn and is killed when the task is cancelled or the turn ends.
 - Deleting a server does not delete data it wrote externally.
 - The app registers and cleans up server processes, but remote server-side data is unaffected.
 

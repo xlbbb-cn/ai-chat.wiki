@@ -28,6 +28,29 @@ The three execution tools have deliberately different boundaries:
 
 See [Files and Commands](Files-and-Commands) and [Security and Boundaries](Security-and-Boundaries).
 
+## Background tool tasks
+
+With **Settings → Runtime & Debug → Background execution** on (`config.background_tools`), slow tools accept `run_in_background: true`:
+
+| Tool | Background form | What happens |
+| --- | --- | --- |
+| `run_cmd` | any call | The program runs detached through the timed runner (600 s default) |
+| `run_shell` | `run_type: "direct"` only | `serve` already has its own lifecycle |
+| `file_actions` | `action: "search"` only | The parallel walker polls the task's cancel flag |
+| MCP tools | any call | A stdio server gets its own short-lived process, so the shared pool is never blocked |
+| `call_subagent` | any call | The sub-agent runs while the main agent keeps working |
+
+How it behaves:
+
+- The call returns immediately with a placeholder tool result carrying a `bg-…` id, so the model can keep working instead of blocking on a slow build, search or MCP round trip.
+- The real output is delivered before the model's next request as a `user` message (`[BACKGROUND TASK RESULT …]`) and stored on the assistant row, so it survives a reload and is replayed like a mid-turn update.
+- The turn is **held open** if the model tries to finish while a task is unsettled (max 3 rounds × 120 s, then the remainder is cancelled).
+- The model manages tasks with `background_task`: `list` (running and finished, with elapsed time), `wait` (block until they finish, up to `timeout_seconds`), `get` (full result) and `cancel` (`task_id` or `"all"`).
+- The bar above the composer shows running tasks with a cancel button while the turn waits.
+- Tasks are **turn-scoped**: Stop or the end of the turn sets every cancel flag and each runner kills its process tree; app exit is covered by the process guard.
+
+Background tasks keep every normal check: risk assessment and confirmation still happen before the task starts, and a cancelled task stops waiting for a confirmation dialog. Sub-agents never receive the flag.
+
 ## Self-evolution mode forces two tools on
 
 **Settings → Workspace & Profiles → Enable Self-evolution Mode** does not only unlock the skill folder — it also **forces `file_actions` and `memory` on**:
@@ -50,6 +73,7 @@ These are not controlled by the Tools panel; they depend on context:
 | MCP tools | At least one MCP server is enabled under **MCP**; names come from the server |
 | `todos` | The Todos tool is enabled |
 | `timer_*` | The Timer tool is enabled |
+| `background_task` | **Settings → Runtime & Debug → Background execution** is on (manages `run_in_background` tasks) |
 
 Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` / `knowledge_graph` belong to the main agent. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` — it may evolve skills and must be able to remember what it learned.
 
@@ -103,6 +127,7 @@ Stored in `config.auto_accept_confirm_kinds`. `"*"` also covers `external_agent`
 - Very large tool results keep the **first 6,000 characters + last 2,000 characters**, with a truncation marker in the middle. The model can re-read a smaller range.
 - `todos` changes are mirrored live into a todo card in the assistant message.
 - `run_shell` serve processes appear under **Tools → Background serve processes** with state, pid, uptime, recent output and a stop button. They live only for the chat turn that started them: at turn end the app stops every tree, verifies the exit and logs the result.
+- Background tool tasks (`run_in_background`) appear in a bar above the composer while the turn waits, each with a cancel button; their result lands in the transcript as a "Background task result" user message.
 - Every tool call is written to the interaction log; see [Monitoring and Logs](Monitoring-and-Logs).
 
 ## Recommended enable order

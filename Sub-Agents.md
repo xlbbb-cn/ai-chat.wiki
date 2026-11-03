@@ -10,6 +10,25 @@ AI Chat supports three runtimes:
 | `cli` | A headless coding CLI installed on this machine | Large code changes, refactors, running tests |
 | `cloud` | A remote HTTP endpoint | Existing remote agent services, isolated execution |
 
+## Definitions on disk
+
+An `llm` agent's identity and prompt live in a Markdown file, not in `sub_agents.json`:
+
+```text
+<app data>/agents/
+  <category>/<slug>.md   # imported/library definitions (read-only in the panel)
+  custom/<slug>.md       # agents created from the panel
+  index.yaml             # discovery manifest, replaced on Refresh
+```
+
+- The file is YAML frontmatter (`name`, `description`, `emoji`, `color`) plus the system prompt as the body — the same shape as a skill.
+- `sub_agents.json` keeps only the runtime knobs (`enabled`, `model`, token limits, `allowed_tools`, `allowed_skills`, `max_iterations`, `enable_mcp`) and a `file` reference. `cli` / `cloud` agents keep their full definition there.
+- **Discovery is explicit**: opening the panel reads `agents/index.yaml`; only **Refresh** rescans the tree and replaces the manifest. A file added after the last refresh stays invisible until the next one.
+- A discovered file with no config entry is listed as a disabled *virtual* agent (`configured: false`) and is not written to `sub_agents.json` until you enable or edit it.
+- Only `agents/custom/**` can be deleted from the panel; library files are read-only there — disable the agent instead.
+- A panel save rewrites the file only when the parsed definition actually changed, and keeps a `.bak.<n>` copy first.
+- Legacy inline `llm` prompts (old `sub_agents.json` or an old profile) are migrated into Markdown files automatically.
+
 ## Panel and orchestration
 
 Click **Agents** in the top toolbar.
@@ -90,12 +109,13 @@ A CLI agent launches a headless coding CLI installed on this machine, passes the
 
 | Field | Description |
 | --- | --- |
-| Continue-session arguments | One per line, e.g. `--continue`; appended when the CLI session should continue |
-| Model arguments | One per line; appended when the agent has a model, usually `--model` and `{model}` |
+| Model arguments | One per line; appended on every run — write the model id directly (e.g. `-m` and the model on separate lines). Nothing is inherited from the main config |
 | Environment variables | One `KEY=VALUE` per line; defaults include `NO_COLOR=1`, `CLICOLOR=0`, `FORCE_COLOR=0`, `TERM=dumb`; same-name entries override |
 | Working directory | Workspace-relative directory; empty = workspace root; sandbox-checked |
-| Default timeout | Seconds, default 600 |
+| Default timeout | Seconds, default 600; **0 = no timeout** |
 | Require approval | Ask before the first run; when off, the enable switch is standing authorization |
+
+Every run starts a fresh CLI session — no session state is carried across calls, and a non-zero exit or timeout closes the mission as `failed`.
 
 ### Built-in headless invocations
 
@@ -155,6 +175,7 @@ In the editor, click **Test**:
 - The child cwd is the workspace (or the configured workspace-relative `cwd`), and `PWD` is synced;
 - output streams to the frontend and ANSI color codes are stripped;
 - timeout, Stop and app exit kill the whole process tree (Unix process group / Windows job);
+- a non-zero exit or a timeout marks the task `failed` (it never shows a green "done" badge);
 - no console window on Windows;
 - if the prompt may contain text that `cmd.exe` would expand (e.g. `%VAR%`), prefer `stdin`.
 
@@ -210,7 +231,8 @@ When orchestration is on, the main agent also gets `call_subagent`:
 {
   "agent_id": "exact agent id",
   "task_description": "self-contained task description",
-  "context": "optional extra context"
+  "context": "optional extra context",
+  "run_in_background": false
 }
 ```
 
@@ -219,6 +241,7 @@ Rules:
 - Sub-agents **do not see the current conversation**; `task_description` must be self-contained.
 - `context` is appended to the task description; use it for file paths, findings and constraints.
 - The main agent waits for the result.
+- With **Settings → Runtime & Debug → Background execution** on, `run_in_background: true` returns a `bg-…` id immediately: the sub-agent keeps running, the main agent continues, and the report is delivered before its next request (the turn stays open until then). Sub-agents themselves never receive the flag.
 - The final answer is still written by the main agent; sub-agents never reply to the user directly.
 
 ## Mission state and monitor
@@ -283,5 +306,9 @@ External agents run outside the app: CLI agents run with your user permissions, 
 | Cloud result is empty | Does `result_path` match the response JSON? |
 | Polling never finishes | `poll_status_path`, done values and poll URL |
 | Sub-agent cannot see files | cwd, permissions, tool allowlist |
+| A new `agents/*.md` file is missing from the panel | Press **Refresh**; the panel reads `agents/index.yaml`, not the folder |
+| A discovered agent is greyed out | It has no entry in `sub_agents.json` yet: enable or edit it once |
+| Cannot delete a library agent | Only `agents/custom/**` is deletable; disable the agent instead |
+| `run_in_background` is not offered | Background execution is off in Settings → Runtime & Debug |
 | Processes remain after Stop | Normally trees are killed; check Task Manager and logs |
 | Mission monitor is empty | No sub-agent ran in this session; did the workspace DB switch? |

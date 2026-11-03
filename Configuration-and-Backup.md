@@ -37,8 +37,10 @@ AI Chat configuration has two layers:
 | `model_metadata` | object | `{}` | Capabilities matched from llm-metadata; local only |
 | `model_reasoning_effort` | object | `{}` | Per-model thinking depth: `minimal` / `low` / `medium` / `high` |
 | `model_settings` | object | `{}` | Temperature, Top P, completion limit, etc. |
-| `ds_format` | boolean | `false` | Fill `reasoning_content` for DeepSeek thinking models |
+| `ds_format` | boolean | `false` | Fill `reasoning_content` for DeepSeek thinking models (auto-enabled when the model id matches DeepSeek) |
 | `system_message` | string | empty | Your base system prompt |
+| `conversation_id_header` | string? | empty | Extra header that carries the session id, e.g. `X-Conversation-Id` |
+| `custom_headers` | `{name, value}[]` | `[]` | Extra request headers added to every chat request |
 
 `model_settings` fields:
 
@@ -56,6 +58,7 @@ AI Chat configuration has two layers:
 | --- | --- | --- | --- |
 | `selected_tools` | string[] | `[]` | Enabled tool ids |
 | `self_evolution_mode` | boolean | `false` | Let the assistant evolve its own skills; forces `file_actions` + `memory` on |
+| `background_tools` | boolean | `false` | Advertise `run_in_background` on `run_cmd` / `run_shell` / `file_actions` search / MCP tools / `call_subagent` (Settings → Runtime & Debug → Background execution) |
 | `workspace_dir` | string? | empty | Absolute workspace path; empty = default |
 | `kg_engine` | string? | `neo4j` | Knowledge graph engine |
 | `neo4j_uri` | string? | `bolt://localhost:7687` | Neo4j Bolt endpoint |
@@ -84,6 +87,8 @@ dangerous, system_config, user_software, user_data, external_agent, *
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `theme` | string? | `auto` | `auto` / `light` / `dark` |
+| `palette` | string? | `default` | Colour scheme: `default` / `fig` / `cream`; each ships a light and a dark token set |
+| `single_instance` | boolean | `false` | Release builds only: a second launch focuses the running window instead of starting a copy (applies on next launch) |
 | `language` | string? | auto | `en` / `zh-CN` / `zh-TW` |
 | `logger_output` | string | `file` | `file` / `println`; debug builds only |
 | `log_retention_days` | number | `90` | Request/interaction log retention; `0` = forever |
@@ -108,6 +113,7 @@ dangerous, system_config, user_software, user_data, external_agent, *
   },
   "system_message": "You are a helpful assistant.",
   "selected_tools": ["file_actions", "memory", "todo_list", "timer"],
+  "background_tools": true,
   "workspace_dir": "D:/projects/my-repo",
   "kg_engine": "neo4j",
   "neo4j_uri": "bolt://localhost:7687",
@@ -166,6 +172,7 @@ config.json             AppConfig
 profiles.json           named profiles
 mcp_servers.json        MCP servers
 sub_agents.json         sub-agents + orchestration
+agents/...              `llm` agent definitions (app-wide, Markdown)
 workspace/memory/...    current workspace memory
 workspace/todos/...     current workspace todos
 workspace/skills/...    current workspace skills
@@ -175,15 +182,16 @@ chat.db                 SQLite snapshot (VACUUM INTO)
 
 `chat.db` is a consistent `VACUUM INTO` snapshot; the app briefly blocks sending while it is created.
 
-### Import behavior (v2.1.0)
+### Import behavior
 
 Import:
 
 1. reads and applies `config.json` (which may switch the workspace);
 2. writes `sub_agents.json`;
 3. writes `profiles.json` (only if it is a real profiles file);
-4. restores `workspace/memory`, `workspace/todos` and `workspace/skills` into the **current** workspace's `.data`;
-5. restores `workspace/skills.status`.
+4. **merges `agents/**/*.md`** into the app-global `agents/` store (an identical file is left untouched);
+5. restores `workspace/memory`, `workspace/todos` and `workspace/skills` into the **current** workspace's `.data`;
+6. restores `workspace/skills.status`.
 
 It does **not** currently restore:
 
@@ -195,7 +203,7 @@ The zip contains both, but the import path does not write them back. For a compl
 - MCP: use a Profile, or quit the app and copy `mcp_servers.json` manually;
 - history: quit the app and copy `chat.db` to `<workspace>/.data/chat.db`.
 
-> This is the actual v2.1.0 behavior; later releases may change it. Verify the import result after upgrading.
+> This is the current import behavior; later releases may change it. Verify the import result after upgrading.
 
 ### Manual full backup
 

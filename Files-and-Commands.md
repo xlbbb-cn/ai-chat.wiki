@@ -208,6 +208,72 @@ Not for:
 
 **Tools → Background serve processes** lists running/exited processes with pid, uptime, cwd and recent output, and lets you stop them manually.
 
+## Background tasks (`run_in_background`)
+
+`run_shell` serve keeps a process alive *for the turn*; a background task does the opposite — it lets the **model keep working** while one call finishes.
+
+With **Settings → Runtime & Debug → Background execution** on, these accept `run_in_background: true`:
+
+```json
+{ "command": "cargo test", "run_in_background": true }
+```
+
+```json
+{ "type": "powershell", "run_type": "direct", "code": "npm run build", "run_in_background": true }
+```
+
+```json
+{ "action": "search", "path": ".", "query": "TODO", "glob": "**/*.ts", "run_in_background": true }
+```
+
+```json
+{ "agent_id": "reviewer", "task_description": "Audit src-tauri/src/mcp.rs for blocking calls", "run_in_background": true }
+```
+
+| Tool | Supported background form |
+| --- | --- |
+| `run_cmd` | Every call |
+| `run_shell` | `run_type: "direct"` only (`serve` has its own list/stop) |
+| `file_actions` | `action: "search"` only |
+| MCP tools | Every call; a stdio server gets its own short-lived process |
+| `call_subagent` | Every call |
+
+### What the model sees
+
+1. The tool result is a placeholder with a `bg-…` id — the model is told to continue with other work.
+2. The real output is injected before its **next request** as a `user` message starting with `[BACKGROUND TASK RESULT …]`, and stored on the assistant row so a reload or session switch keeps it.
+3. If the model tries to produce the final answer while a task is still running, the turn is held open (max 3 rounds × 120 s); after that the remainder is cancelled.
+
+### Managing tasks
+
+The model gets the `background_task` tool:
+
+| Action | Parameters | Effect |
+| --- | --- | --- |
+| `list` | — | Running and finished tasks of this session (id, tool, status, elapsed) |
+| `wait` | `task_ids`?, `timeout_seconds`? | Block until the given tasks (or all) finish; returns the results available |
+| `get` | `task_id` | Full result of one finished task |
+| `cancel` | `task_id` or `"all"` | Kill the process tree and discard the result |
+
+You can cancel from the task bar above the composer; `list_background_tasks` / `cancel_background_task` back that UI.
+
+### Limits and cleanup
+
+- Background `run_cmd` / `run_shell` use the timed runner: cancellable, process-tree kill, **600 s** default timeout.
+- A background `file_actions` search aborts inside the parallel walker when cancelled.
+- A background stdio MCP call uses an isolated short-lived process, because the shared pool serialises on one mutex and caps a round trip at 10 s.
+- Confirmation dialogs are serialised; a cancelled task stops waiting for one.
+- Tasks are **turn-scoped**: `end_turn_cleanup`, Stop and app exit set every cancel flag and kill each tree. A task is never resumed in a later turn.
+
+### serve vs background task
+
+| | `run_shell` serve | `run_in_background` |
+| --- | --- | --- |
+| Purpose | Keep a long-lived process (dev server) | Do slow work without blocking the model |
+| Returns | `serve_id`, process keeps running | `bg-…` id, output arrives later |
+| Lifetime | Until the turn ends | Until it finishes, is cancelled, or the turn ends |
+| Interaction | `serve` list/stop | `background_task` list/wait/get/cancel |
+
 ## Examples
 
 ### Inspect a project
@@ -253,4 +319,7 @@ For multi-page scraping or article extraction, prefer the MCP fetch server (see 
 | Command timed out | Raise `timeout_seconds` (max 3600) or switch to serve |
 | Pipes do not work in `run_cmd` | Use `run_shell` |
 | serve process is gone next turn | By design: serve trees are killed at turn end |
+| `run_in_background` is not in the tool schema | Turn on **Settings → Runtime & Debug → Background execution** |
+| A background task never delivers a result | It was cancelled, or the turn ended; start it again in the current turn |
+| The turn keeps waiting | A task is still running: wait for it, or cancel it from the task bar / `background_task action="cancel"` |
 | Output is truncated | Tool results keep head 6,000 + tail 2,000 characters; narrow the query or read in ranges |

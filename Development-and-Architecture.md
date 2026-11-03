@@ -39,7 +39,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 │ logger.rs          file / terminal logging                                    │
 │ process_guard.rs   child registry and process-tree cleanup                    │
 │ tools/             files, commands, patches, search, risk, memory, todos,     │
-│                    timers, Neo4j                                             │
+│                    timers, background tasks, Neo4j                           │
 │ db.rs              SQLite: history / api_requests / interaction_log / missions│
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        ▼
@@ -138,6 +138,7 @@ ai-chat/
 │  │  ├─ risk.rs
 │  │  ├─ search.rs
 │  │  ├─ serve.rs
+│  │  ├─ background.rs
 │  │  ├─ memory.rs
 │  │  ├─ todos.rs
 │  │  ├─ timer.rs

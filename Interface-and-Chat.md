@@ -82,6 +82,7 @@ The choice is stored per model in `config.model_reasoning_effort[model]` and sen
 
 - **Enter** sends; **Shift+Enter** inserts a newline.
 - Replies stream over SSE; the send button becomes **Stop** while generating.
+- **The composer stays usable while a turn streams.** Pressing Enter then appends your text to the *running* turn instead of starting a new one: it is delivered as a `user` message at the next request boundary, announced in the transcript as an injected update. If the reply has already made its last request, the window is closed and your text is re-sent as a normal next turn.
 - Stop cancels the turn: the main agent stops, sub-agent process trees are killed, and remaining tasks are marked as skipped.
 - Reasoning models may show a collapsible **Thought Process** block; during streaming it previews the last few lines.
 - Code blocks have a copy button; math is rendered with KaTeX.

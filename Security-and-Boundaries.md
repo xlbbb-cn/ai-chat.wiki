@@ -68,6 +68,7 @@ Notes:
 - `allowed-commands` is currently enforced only on `run_cmd`; `run_shell` still goes through risk confirmation;
 - sub-agents' panel only offers the three execution tools; `timer` is always filtered;
 - MCP tools are not controlled by `selected_tools`; only the server enable switch controls them;
+- **background execution** (`config.background_tools`) does not add a new permission: it only lets an already-enabled tool run asynchronously, and the same risk assessment, confirmation, path checks and allowlists apply before the task starts;
 - **self-evolution mode overrides the first layer**: `file_actions` and `memory` are forced on and cannot be switched off, by the panel, a profile, a backup restore or a hand-edited `config.json`.
 
 ## Risk levels and confirmations
@@ -128,6 +129,7 @@ Skills, MCP responses, web pages and file contents can contain malicious instruc
 - Windows uses a job object, so even an app crash does not leave children behind;
 - Unix uses process groups so `kill(-pid)` reaches grandchildren;
 - serve processes are killed at the **end of the current chat turn** by design;
+- background tool tasks are turn-scoped too: Stop or turn end sets every cancel flag and each runner kills its process tree;
 - CLI agent timeout/Stop kills the process tree.
 
 ## Secrets and data

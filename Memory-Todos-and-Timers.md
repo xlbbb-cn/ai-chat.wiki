@@ -34,28 +34,60 @@ The scope is rejected when the mode is off:
 Error: the 'evolution' memory scope is only available while self-evolution mode is on.
 ```
 
+#### Ranking and the prompt budget
+
+Entries are not injected alphabetically. Each one carries YAML front matter (`key`, `title`, `kind`, `tags`, `importance`, `confidence`, `evidence`, `uses`, `pinned`, `source`, timestamps) and is scored by:
+
+```text
+2 × importance + confidence + 1.5 × ln(1 + evidence) + 1.2 × ln(1 + uses) + 3 × e^(−age/30)
+```
+
+`pinned` (or `importance ≥ 5`) floats an entry above everything else. The injector renders three tiers inside a ~4,000-character budget:
+
+1. full distilled facts for the highest-ranked entries;
+2. title-only lines for the next tier;
+3. a `+ N lower-ranked facts` pointer for the rest.
+
+Re-adding an existing key is an **upsert** (`evidence += 1`), a similar title merges into the existing entry, and identical bodies are collapsed at read time — so repeated auto-recorded conclusions stop competing for prompt space. Legacy files (`# key` + free text) are upgraded lazily; the prompt builder never writes.
+
+Inspect the result in **Settings → Runtime & Debug → Memory** (the row only appears while the mode is on): it shows the same ranking and marks which entries fit the current budget.
+
+#### Consolidating memory into a skill
+
+When the notebook grows, `memory action="consolidate"` folds a hot cluster into one skill:
+
+| Phase | What it does |
+| --- | --- |
+| `plan` | Clusters the ranked entries by tags, title tokens and kind; reports the blocks that occupy ≥20% of the prompt budget and have at least 4 entries, with the keys and a suggested skill name |
+| `apply` | Takes `keys` + the full `skill_md`: validates the name, parses the skill, verifies every key is covered, writes the skill (with `.bak.n`), enables it in `skills.status`, and moves the entries to `<workspace>/.data/memory/evolution/archive/<skill>/` |
+| `restore` | Moves a `skill`'s archived entries back into the active notebook |
+| `list` | Lists the archives and their entry counts |
+
+`apply` is a single transaction in that order. The archive is excluded from injection, `list` and `search`, while `memory get` still resolves an archived key. A consolidated skill is enabled automatically so its one-line description reaches the prompt; its body is loaded on demand with `use_skill`, and its `allowed-commands` is deliberately empty (enabled skills merge their command allowlist globally).
+
 ### Actions
 
 | Action | Parameters | Description |
 | --- | --- | --- |
-| `add` | `key`, `content`, optional `tags` | Add or overwrite the entry with the same key |
-| `get` | `key` | Read by key |
-| `list` | — | List entries in the scope |
+| `add` | `key`, `content`, optional `tags`, `importance`, `title` | Add or overwrite the entry with the same key (upsert bumps `evidence`) |
+| `get` | `key` | Read by key (also resolves archived entries) |
+| `list` | — | List entries in the scope, ranked |
 | `search` | `query` | Search keys and content |
 | `delete` | `key` | Delete an entry |
+| `consolidate` | `phase` (`plan` / `apply` / `restore` / `list`), `keys`, `skill_md`, `skill` | Fold evolution entries into a skill archive — self-evolution mode only |
 
 `scope: "all"` runs `get` / `list` / `search` across all scopes and returns a merged view; `add` and `delete` **must** use a concrete scope. With self-evolution mode on, the fan-out also covers the `evolution` scope.
 
 ### Automatic conclusion recording
 
-When the memory tool is enabled, the backend also checks the final answer at the end of each turn. If it contains clear conclusion markers (e.g. "the root cause", "the fix is", "we decided", or Chinese equivalents) and the model did not call `memory` itself, the app writes the answer to a file-backed scope:
+When the memory tool is enabled, the backend also checks the final answer at the end of each turn. If it contains clear conclusion markers (e.g. "the root cause", "the fix is", "we decided", or Chinese equivalents) and the model did not call `memory` itself, the app distils the answer (first sentence plus up to three bullets, ≤320 characters) and writes it to a file-backed scope:
 
 ```text
 <workspace>/.data/memory/repo/conclusion-<session>-<timestamp>.md      ← normal mode
 <workspace>/.data/memory/evolution/conclusion-<session>-<timestamp>.md ← self-evolution mode
 ```
 
-This prevents "we solved it and forgot", but the scope grows with conversations. Review it with `memory list scope="repo"` (or `scope="evolution"`) and delete stale entries.
+It records a summary, not the whole answer, and caps the number of `source: auto` entries — so the notebook does not grow with every turn. Review it with `memory list scope="repo"` (or `scope="evolution"`) and delete stale entries.
 
 ### Memory files and file_actions
 
@@ -191,6 +223,9 @@ A typical long task:
 | Memory not found | Scope; workspace switched; session memory cleared on restart |
 | `scope: "all"` cannot add | By design; add/delete need a concrete scope |
 | `evolution` scope rejected | Self-evolution mode is off; the scope only exists while it is on |
+| The notebook keeps filling with auto conclusions | Expected: each is distilled and `source: auto` entries are capped; delete stale ones or run `memory action="consolidate"` |
+| `consolidate` reports nothing to do | Needs a cluster of ≥4 entries occupying ≥20% of the ~4,000-character prompt budget |
+| An entry disappeared from the prompt after `apply` | It was archived under `.data/memory/evolution/archive/<skill>/`; use `phase: "restore"` to bring it back |
 | Todo card not updating | Is the Todos tool enabled? Did the model call `todos`? |
 | Timer did not fire | Is the app running? Does `timers.json` exist? Was the session deleted? |
 | Timer fired in another session | Normal; use **Insert into input** in the notice |

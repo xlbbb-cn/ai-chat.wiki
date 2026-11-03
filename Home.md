@@ -6,7 +6,7 @@
 
 AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
 
-> This Wiki documents **AI Chat v2.1.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
+> This Wiki documents **AI Chat v2.6.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
 
 Typical use cases:
 
@@ -36,6 +36,7 @@ See [Quick Start](Quick-Start) for the full first-run walkthrough.
 | Write a skill, restrict its tools and commands | [Skills](Skills) |
 | Enable tools, understand risk levels and confirmations | [Tools Overview](Tools-Overview) |
 | Read/write files, run commands, background serve | [Files and Commands](Files-and-Commands) |
+| Run slow tools, MCP calls or sub-agents in the background | [Files and Commands](Files-and-Commands#background-tasks-run_in_background), [Tools Overview](Tools-Overview#background-tool-tasks) |
 | Memory, todos, delayed timers | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Connect a Neo4j knowledge graph | [Knowledge Graph](Knowledge-Graph) |
 | Add MCP servers | [MCP Servers](MCP-Servers) |
@@ -60,6 +61,7 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 | **Agent runtime** — LLM, local CLI or remote cloud, configured in-app | ✅ | ◐ LLM agents | — | — |
 | **Prompt ownership** — no default persona; your system message is the base, tool/skill guidance is appended | ✅ | ◐ assistant prompts | ◐ prompt library | ◐ per-model prompt |
 | **Local request audit** — body, tokens, latency, status, errors | ✅ | ◐ history only | ◐ history only | ◐ history + server log |
+| **Background execution** — slow tools, MCP calls and sub-agents keep running while the model works | ✅ | — | — | — |
 | **Knowledge graph** — Neo4j-backed tool | ✅ | — | — | — |
 
 <sub>✅ built in · ◐ partial or adjacent · — not offered. Based on public documentation as of October 2026.</sub>

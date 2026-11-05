@@ -46,7 +46,7 @@ scoop install ai-chat
 
 ## 2. Configure a model
 
-Open **Settings → API & Model** from the title-bar `⋯` menu.
+Open **Settings → API & Model**.
 
 ### Required fields
 
@@ -106,7 +106,7 @@ More detail: [Interface and Chat](Interface-and-Chat).
 
 ## 4. Choose a workspace
 
-Open **Settings → Workspace & Profiles** from the title-bar `⋯` menu and click **Browse…** next to **Workspace Directory**.
+Open **Settings → Workspace & Profiles** and click **Browse…** next to **Workspace Directory**.
 
 - If unset, the default workspace is `workspace/` inside the app data directory.
 - Once selected, the app creates a hidden `.data/` folder there and stores the chat database, skills, memory and todos inside it.

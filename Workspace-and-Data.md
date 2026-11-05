@@ -8,6 +8,7 @@ The workspace is AI Chat's core boundary: skills, memory, todos, chat history an
 - File tools, command execution, CLI sub-agents and stdio MCP servers start there.
 - The app creates a hidden `.data/` folder inside it for workspace-level state.
 - The title bar shows the folder name; the native window title is `AI Chat — <full path>`.
+- Title-bar `⋯` → **Open workspace directory** reveals it in the file manager.
 
 ## Default location and changing it
 

@@ -9,7 +9,7 @@ The app uses a frameless window with a custom title bar:
 - The left side shows the current workspace folder name.
 - The middle is the drag region (`data-tauri-drag-region`); double-click maximizes/restores.
 - The right side has the `⋯` menu and window controls (left on macOS, right on Windows/Linux).
-- The `⋯` menu contains: open app data directory, export profile, restore profile, Markdown editor, About AI Chat.
+- The `⋯` menu contains: open app data directory, open workspace directory, export profile, restore profile, Markdown editor, Settings, About AI Chat.
 
 Top toolbar:
 
@@ -21,7 +21,8 @@ Top toolbar:
 | MCP | MCP server management |
 | Tools | Built-in tool toggles, knowledge-graph engine, serve processes, auto-accept |
 | History | Search, favorite, archive, rename, delete sessions |
-| Settings | Appearance, workspace, API, system message, advanced, runtime, about |
+
+Settings is opened from the title-bar `⋯` menu (above **About AI Chat**): appearance, workspace, API, system message, advanced, runtime, about.
 
 The small number next to a button is the number of enabled items (skills, MCP servers, tools, agents).
 

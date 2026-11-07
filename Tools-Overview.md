@@ -7,7 +7,7 @@ Tools are the "what can the model do to the local world" switches. All built-in 
 | Panel name | Config id | Tool(s) seen by the model | Purpose | Tutorial |
 | --- | --- | --- | --- | --- |
 | File Actions | `file_actions` | `file_actions` | Read/write/search/patch/rename/delete files inside the workspace (including `.data`) | [Files and Commands](Files-and-Commands) |
-| Run Command | `run_cmd` | `run_cmd` | Run one PATH-resolved program directly (no shell) | [Files and Commands](Files-and-Commands) |
+| Run Command | `run_cmd` | `run_cmd` | Run one program or a workspace script directly (no shell); maintains `.data/scripts` | [Files and Commands](Files-and-Commands) |
 | Run Script | `run_shell` | `run_shell` | Run PowerShell/Bash scripts, including background serve | [Files and Commands](Files-and-Commands) |
 | Memory | `memory` | `memory` | Four scopes: session / user / repo / evolution | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Todos | `todo_list` (alias `todo`) | `todos` | Session-level plan and progress | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
@@ -23,7 +23,7 @@ The three execution tools have deliberately different boundaries:
 | Tool | Where it may reach | How it is audited |
 | --- | --- | --- |
 | `file_actions` | Inside the workspace root only, **including** the hidden `.data` folder. The one exception is the workspace database (`.data/chat.db`), which cannot be modified. | Path sandbox: absolute paths outside the workspace, `../` escapes and symlink escapes are rejected |
-| `run_cmd` | One program resolved through the `PATH` environment variable (`python`, `python3`, `git`, …). Absolute and relative paths are refused. | Risk assessment L0–L6, confirmation for L0–L3, skill `allowed-commands` union |
+| `run_cmd` | The first word resolves against the workspace script library `.data/scripts` (bare name) first, then against `PATH` (`python`, `python3`, `git`, …). Absolute and relative paths are refused. | Risk assessment L0–L6, confirmation for L0–L3, content-based approval for risky scripts, skill `allowed-commands` union |
 | `run_shell` | Anywhere: the script starts in the workspace but may `cd` out and run anything | Risk assessment L0–L6, confirmation for L0–L3, syntax gate |
 
 See [Files and Commands](Files-and-Commands) and [Security and Boundaries](Security-and-Boundaries).
@@ -46,7 +46,7 @@ How it behaves:
 - The real output is delivered before the model's next request as a `user` message (`[BACKGROUND TASK RESULT …]`) and stored on the assistant row, so it survives a reload and is replayed like a mid-turn update.
 - The turn is **held open** if the model tries to finish while a task is unsettled (max 3 rounds × 120 s, then the remainder is cancelled).
 - The model manages tasks with `background_task`: `list` (running and finished, with elapsed time), `wait` (block until they finish, up to `timeout_seconds`), `get` (full result) and `cancel` (`task_id` or `"all"`).
-- The bar above the composer shows running tasks with a cancel button while the turn waits.
+- The transcript groups running/waiting tasks and serve processes in a collapsible **Background** card at the end of the reply, with cancel/stop buttons; results go to the model, not the transcript.
 - Tasks are **turn-scoped**: Stop or the end of the turn sets every cancel flag and each runner kills its process tree; app exit is covered by the process guard.
 
 Background tasks keep every normal check: risk assessment and confirmation still happen before the task starts, and a cancelled task stops waiting for a confirmation dialog. Sub-agents never receive the flag.
@@ -126,8 +126,8 @@ Stored in `config.auto_accept_confirm_kinds`. `"*"` also covers `external_agent`
 - Tool calls are grouped into a "Completed N tool calls" card; expand it to see each step's input/output/duration.
 - Very large tool results keep the **first 6,000 characters + last 2,000 characters**, with a truncation marker in the middle. The model can re-read a smaller range.
 - `todos` changes are mirrored live into a todo card in the assistant message.
-- `run_shell` serve processes appear under **Tools → Background serve processes** with state, pid, uptime, recent output and a stop button. They live only for the chat turn that started them: at turn end the app stops every tree, verifies the exit and logs the result.
-- Background tool tasks (`run_in_background`) appear in a bar above the composer while the turn waits, each with a cancel button; their result lands in the transcript as a "Background task result" user message.
+- `run_shell` serve processes appear in the transcript's **Background** card with pid, uptime and a stop button. They live only for the chat turn that started them: at turn end the app stops every tree, verifies the exit and logs the result.
+- Background tool tasks (`run_in_background`) and serve processes are grouped in the **Background** card at the end of the reply, each with a cancel/stop button; their result reaches the model as a `[BACKGROUND TASK RESULT …]` user message and is not printed into the transcript.
 - Every tool call is written to the interaction log; see [Monitoring and Logs](Monitoring-and-Logs).
 
 ## Recommended enable order

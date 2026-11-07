@@ -81,7 +81,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 | `skill-loaded` | backend → frontend | Skill loaded |
 | `timer-state` / `timer-fired` | backend → frontend | Timers |
 | `sleep-lock` | backend → frontend | System-awake lock state (badge above the input) |
-| `agent-plan-start` / `agent-task-start` / `agent-task-token` / `agent-task-done` / `agent-task-error` / `agent-aggregate-done` | backend → frontend | Orchestration progress |
+| `agent-plan-start` / `agent-task-start` / `agent-task-token` / `agent-task-reasoning` / `agent-task-tool` / `agent-task-done` / `agent-task-error` / `agent-planner-state` / `agent-planner-action` / `agent-aggregate-done` | backend → frontend | Orchestration progress — task rows own their status (live thinking/tool activity), planner decisions stream as feed rows |
 | `confirm-required` | backend → frontend | Risk confirmation |
 | `workspace-changed` | backend → frontend | Workspace switch |
 | `update-download-progress` | backend → frontend | Update download |
@@ -112,8 +112,12 @@ ai-chat/
 │  ├─ App.tsx                   main UI shell
 │  ├─ api.ts                    invoke/listen wrappers
 │  ├─ types.ts                  shared TS types
+│  ├─ fileMention.ts            `@file` popup query/scoring (line ranges)
+│  ├─ slashMention.ts           `/skill` popup query/scoring
+│  ├─ attachments.ts            materializes `@path` mentions on send
 │  ├─ components/               Chat/History/Settings/Skills/Tools/MCP/Agents/
-│  │                            Profile/Monitor/Update/TitleBar…
+│  │                            Profile/Monitor/Update/TitleBar/FileMentionPopup/
+│  │                            SlashMentionPopup/BackgroundTaskGroup…
 │  ├─ i18n/                     en / zh-CN / zh-TW
 │  └─ utils/                    model metadata matching, etc.
 ├─ src-tauri/
@@ -122,8 +126,10 @@ ai-chat/
 │  ├─ src/agents.rs             sub-agents, orchestration, missions
 │  ├─ src/agents/cli.rs         CLI backend
 │  ├─ src/agents/cloud.rs       cloud backend
+│  ├─ src/agents/exchange.rs    `.data/tmp` deliverable exchange area
 │  ├─ src/mcp.rs                MCP client
 │  ├─ src/skills.rs             SKILL.md parsing, skill status
+│  ├─ src/workspace_files.rs    workspace file listing for `@` mentions
 │  ├─ src/workspace.rs          `.data` layout
 │  ├─ src/backup.rs             export/import
 │  ├─ src/model_metadata.rs     capability catalogue
@@ -136,6 +142,7 @@ ai-chat/
 │  │  ├─ patch.rs
 │  │  ├─ paths.rs
 │  │  ├─ risk.rs
+│  │  ├─ scripts.rs             run_cmd script library (resolve, metadata, approvals)
 │  │  ├─ search.rs
 │  │  ├─ serve.rs
 │  │  ├─ background.rs

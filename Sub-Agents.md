@@ -47,6 +47,10 @@ Click **Agents** in the top toolbar.
 
   During execution, the chat stream shows plan start, task start/stream/done/error, and aggregation events.
 
+  **Delegation gate (v2.8.9).** The selection call only proposes a roster; the planner request itself answers "delegate?" once more. An explicit *no* skips the mission — the selection is reported as declined and the main agent answers alone. The roster chip is emitted only after the planner confirms, so a declined plan never leaves a stale roster behind. A single-task plan is valid.
+
+  **Live task rows (v2.8.8).** Every task row owns its status: while running it shows a live thinking counter and a tool-activity line, a *stopped* task renders neutral instead of completed, and a provider error surfaces on the task row only — never as a chat error that would close your turn.
+
 > With orchestration on, every message pays planning overhead. Turn it off for simple Q&A, or keep only one lightweight agent.
 
 ### Auto-configure mode (`auto_configure`)
@@ -75,7 +79,19 @@ Each agent shows:
 - latest summary / error / token usage;
 - edit and delete buttons.
 
+The list can be **filtered by enablement** — All / Enabled / Disabled — combined with the search box.
+
 The number next to **Agents** in the toolbar is the number of enabled agents.
+
+### Mission bus and planner takeover
+
+Every planner-dispatched mission creates an in-process pub/sub bus (`mbus`): the planner and the plan's tasks are peers, `broadcast` reaches everyone, `+`/`#` topic subscriptions are supported, and the bus keeps a live status registry for the mission. Messages reach a sub-agent at its next request boundary, never mid-stream.
+
+- **Per-pair cap** — panel setting **Messages per agent pair** (default 4, `0` = off). Both directions count together; a topic publish counts each recipient separately; the planner is exempt. When two agents hit the cap, that last message is still delivered, the planner is notified once, and later messages between the pair are rejected with a "planner has been notified" note — the planner is asked to coordinate instead of the agents spamming each other.
+- **Planner takeover** — the planner can steer a running task with two bus actions:
+  - `direct` (target + objective + optional done-condition) stores an authoritative objective on that task; it is re-rendered into the task's prompt every round, so it survives context compression;
+  - `end_task` (target + optional note) asks the task to wrap up; at its next reasoning boundary the task reports its current result as a success instead of spending another request. `cli` / `cloud` tasks cannot poll the bus, so `end_task` rejects them.
+- Every planner decision appears as a row in the chat's agent feed — `schedule`, `send`, `status`, `history`, `subscribe`, `finish`, plus "directive → target" and "ended task" markers.
 
 ## Create an LLM sub-agent
 
@@ -89,7 +105,7 @@ The number next to **Agents** in the toolbar is the number of enabled agents.
 8. Allowed tools: check a subset of `file_actions` / `run_cmd` / `run_shell`; **All** / **None** shortcuts are available.
 9. Save and enable.
 
-The panel only offers those three execution tools; `timer` is always filtered. `memory` / `todos` / `knowledge_graph` belong to the main agent and are not regular sub-agent capabilities — with one exception: in **self-evolution mode** a sub-agent additionally receives `file_actions` and `memory`, because it may evolve skills and must be able to record what it learned.
+The panel only offers those three execution tools; `timer` is always filtered. Since v2.8.9 every `llm` sub-agent also starts with the **`memory` tool** (the panel offers it and you can uncheck it per agent), and the memory scopes are **shared with the main agent**: `session` is keyed by the main chat's `session_id` (main agent + every sibling task), `user` / `repo` live in `<workspace>/.data/memory`, and `evolution` exists in self-evolution mode. The sub-agent prompt tells it to search memory before starting and record one concise conclusion before finishing; it never runs `consolidate`. `cli` / `cloud` agents cannot call app tools, so they receive no memory digest. In **self-evolution mode** a sub-agent additionally receives `file_actions`, because it may evolve skills.
 
 > `sub_agents.json` also has an `allowed_skills` field, but the panel does not expose it and the run path does not filter skills by it; skills are loaded by the main agent.
 
@@ -242,6 +258,8 @@ Rules:
 - `context` is appended to the task description; use it for file paths, findings and constraints.
 - The main agent waits for the result.
 - With **Settings → Runtime & Debug → Background execution** on, `run_in_background: true` returns a `bg-…` id immediately: the sub-agent keeps running, the main agent continues, and the report is delivered before its next request (the turn stays open until then). Sub-agents themselves never receive the flag.
+- Every call (and every planner mission) gets a **deliverable exchange directory**: `<workspace>/.data/tmp/<batch-id>/` with a `shared/` folder plus one folder per task. The sub-agent's prompt names its own and the shared folder; large outputs should be written there instead of being squeezed into the answer, and a dependent task is told to read `<exchange-root>/<task-id>/<file>`. The mission report and the `call_subagent` result list the produced files with sizes, so the main agent can open them with `file_actions`.
+- The exchange area is **permanent** — nothing cleans it automatically. Open it via **Settings → Workspace → Open deliverable exchange folder**; it is deliberately not part of the profile backup. `cloud` agents cannot reach the local workspace and return deliverables inline; `llm` and `cli` agents use the folders.
 - The final answer is still written by the main agent; sub-agents never reply to the user directly.
 
 ## Mission state and monitor

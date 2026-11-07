@@ -100,7 +100,7 @@ Click **Save Changes** in the top-right corner. The new configuration is used by
 2. **Enter** sends; **Shift+Enter** inserts a newline.
 3. While the reply streams, the send button becomes **Stop**; click it to cancel the turn.
 4. Reasoning-capable models show a collapsible **Thought Process** block above the answer.
-5. The paperclip on the left adds attachments. Images, PDFs and audio are only offered when the selected model has the matching capability badge.
+5. Type `@` in the input to attach a workspace file (add `#12-24` for a line range) and `/` to insert a skill reference. Images, PDFs and audio only attach cleanly when the selected model has the matching capability badge.
 
 More detail: [Interface and Chat](Interface-and-Chat).
 

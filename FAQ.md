@@ -45,6 +45,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Fork fails | The message must have a `dbId` (be persisted); wait a moment and retry |
 | Export PDF does nothing | It opens the system print dialog; check whether it was blocked |
 | Timer fired in another session | Normal; use **Insert into input** in the notice |
+| Background result missing from the chat | By design: results go to the model, not the transcript — check the **Background** card at the end of the reply |
 
 ## Workspace and data
 
@@ -88,6 +89,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | `run_cmd` rejects an absolute path | It only runs PATH-resolved program names; use `run_shell` |
 | Command timed out | Raise `timeout_seconds` (max 3600) or use serve |
 | serve disappears next turn | Serve trees are killed at turn end; run long-lived services outside the app |
+| Workspace script not found by `run_cmd` | The file must be directly in `.data/scripts` and called by bare name (extension optional) — no subfolders, no paths |
 | Patch fails | Context lines do not match; re-read and copy them exactly |
 | Tool output is truncated | Head 6,000 + tail 2,000; narrow the range |
 | Auto-accept did not apply | Check `auto_accept_confirm_kinds`; `external_agent` is not in this panel |
@@ -121,6 +123,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Processes remain after Stop | Normally killed; check Task Manager and logs |
 | Mission monitor is empty | No sub-agent ran; workspace DB switched? |
 | External agent did not prompt | `require_approval` off; already approved this run |
+| Sub-agents keep messaging each other | They hit the per-pair cap and the planner was notified; raise **Messages per agent pair** if the exchange is legitimate |
 
 ## Timers
 

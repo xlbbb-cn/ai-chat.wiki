@@ -26,7 +26,7 @@ Behavior:
 
 | Element | Description |
 | --- | --- |
-| Current version / platform | e.g. `v2.6.0 · windows-x64` |
+| Current version / platform | e.g. `v2.9.0 · windows-x64` |
 | Check again | Query the GitHub API again |
 | Latest version | Shows the version and publish date when up to date |
 | New version | Version, pre-release badge, recommended asset |

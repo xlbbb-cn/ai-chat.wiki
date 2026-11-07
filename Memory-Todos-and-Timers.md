@@ -128,7 +128,7 @@ The main agent and parallel sub-agents in the same session share one list. A new
 
 ### UI
 
-A todo card appears in the assistant message and updates live via `todo-state` events. It is display-only; the model changes statuses through the `todos` tool.
+The session's working plan is mirrored under the **newest** assistant reply and updates live via `todo-state` events. The card reads the session's active list when it mounts, so a restored or reloaded conversation still shows the current plan. Collapsed it is two lines: the list title with a completed/total counter, then the running item (or the first pending one). When nothing is pending or running the card is hidden, and only the newest reply mirrors the list — historic replies stay clean. It is display-only; the model changes statuses through the `todos` tool.
 
 ### Tips
 
@@ -166,7 +166,7 @@ Some tasks cannot finish in one turn: a 30-minute log collection, a long build, 
 3. If a reply is streaming, the message is queued and sent when idle.
 4. If you moved to another session, it does not hijack the current chat; a notice offers to insert the prompt into the current input box.
 5. Timers survive an app restart: pending entries are mirrored to `timers.json`, re-armed at startup, and overdue ones fire immediately.
-6. While a timer is pending — or any chat turn is still running — the app holds a shared `sleep-lock` that asks the OS not to idle-suspend (Windows `SetThreadExecutionState`, macOS IOPM assertion, Linux D-Bus inhibit). The lock is released once the last timer is gone and the turn has finished; failures are logged and never block the timer.
+6. While a timer is pending — or any chat turn is still running — the app holds a shared `sleep-lock` that asks the OS not to idle-suspend (Windows `SetThreadExecutionState`, macOS IOPM assertion; on Linux it takes **every** inhibitor the session offers — `org.freedesktop.login1` on the system bus plus the desktop screensaver under either the freedesktop or the desktop-specific name such as MATE's `org.mate.ScreenSaver` — and releases each the way it was acquired). The lock is released once the last timer is gone and the turn has finished; failures are logged once — a session with no inhibit service states its reason a single time instead of on every re-arm — and never block the timer.
 
 ### Timer bar
 

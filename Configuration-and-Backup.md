@@ -176,9 +176,12 @@ agents/...              `llm` agent definitions (app-wide, Markdown)
 workspace/memory/...    current workspace memory
 workspace/todos/...     current workspace todos
 workspace/skills/...    current workspace skills
+workspace/scripts/...   run_cmd script library
 workspace/skills.status skill enablement
 chat.db                 SQLite snapshot (VACUUM INTO)
 ```
+
+The sub-agent deliverable exchange area (`<workspace>/.data/tmp`) is deliberately **not** exported — it can grow large and is always safe to delete.
 
 `chat.db` is a consistent `VACUUM INTO` snapshot; the app briefly blocks sending while it is created.
 

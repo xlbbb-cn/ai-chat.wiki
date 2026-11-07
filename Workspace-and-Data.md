@@ -57,7 +57,12 @@ After saving a new workspace:
     skills/
       <folder>/skill.md        the one skills root (also accepts SKILL.md)
     skills.status              skill enablement and metadata for this workspace
+    scripts/                   run_cmd script library (bare-name scripts, created at startup)
+    tmp/
+      <batch-id>/              sub-agent deliverable exchange: shared/ + one folder per task
 ```
+
+`scripts/` and `tmp/` are created at startup. `tmp/` is permanent — nothing cleans it automatically; open it via **Settings → Workspace → Open deliverable exchange folder** when you want to reclaim the space. The script library is listed to the model and included in profile backups; the exchange area is not.
 
 On Windows the folder has the hidden attribute; on macOS/Linux the dot prefix hides it.
 

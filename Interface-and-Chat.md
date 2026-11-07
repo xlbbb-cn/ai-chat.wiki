@@ -10,6 +10,7 @@ The app uses a frameless window with a custom title bar:
 - The middle is the drag region (`data-tauri-drag-region`); double-click maximizes/restores.
 - The right side has the `⋯` menu and window controls (left on macOS, right on Windows/Linux).
 - The `⋯` menu contains: open app data directory, open workspace directory, export profile, restore profile, Markdown editor, About AI Chat.
+- On macOS the app additionally shows the native menu bar (File / Edit / Tools / About). On Windows and Linux no native menu bar is drawn — the title-bar `⋯` menu above is the only menu, and the webview handles the clipboard shortcuts natively.
 
 Top toolbar:
 
@@ -19,7 +20,7 @@ Top toolbar:
 | Agents | Sub-agent list and orchestration settings |
 | Skills | Workspace skills, enable/edit |
 | MCP | MCP server management |
-| Tools | Built-in tool toggles, knowledge-graph engine, serve processes, auto-accept |
+| Tools | Built-in tool toggles, knowledge-graph engine, auto-accept |
 | History | Search, favorite, archive, rename, delete sessions |
 | Settings | Appearance, workspace, API, system message, advanced, runtime, about |
 
@@ -81,6 +82,9 @@ The choice is stored per model in `config.model_reasoning_effort[model]` and sen
 ## Sending and streaming
 
 - **Enter** sends; **Shift+Enter** inserts a newline.
+- Type **`@`** to reference a workspace file and **`/`** to reference a workspace skill — both open a picker that never steals focus (see [Composer mentions](#composer-mentions-file-skill)).
+- **Background work is grouped, not sprinkled**: running background tasks and serve processes appear in one collapsible **Background** card at the end of the reply that started them, with running/waiting counters and cancel/stop buttons. Their results are delivered to the model — they are not printed into the transcript as chat bubbles.
+- The newest assistant reply mirrors the session's **working plan**: a compact todo card with a completed/total counter and the running item. It restores with the session, so a reloaded conversation still shows the current plan; older replies stay clean.
 - Replies stream over SSE; the send button becomes **Stop** while generating.
 - **The composer stays usable while a turn streams.** Pressing Enter then appends your text to the *running* turn instead of starting a new one: it is delivered as a `user` message at the next request boundary, announced in the transcript as an injected update. If the reply has already made its last request, the window is closed and your text is re-sent as a normal next turn.
 - Stop cancels the turn: the main agent stops, sub-agent process trees are killed, and remaining tasks are marked as skipped.
@@ -88,9 +92,30 @@ The choice is stored per model in `config.model_reasoning_effort[model]` and sen
 - Code blocks have a copy button; math is rendered with KaTeX.
 - You cannot switch history sessions while generating; stop first.
 
-## Attachments
+## Composer mentions (`@file`, `/skill`)
 
-The paperclip on the left opens the file picker. Attachments fall into four kinds:
+The composer has two inline pickers; they replaced the old paperclip button:
+
+- **`@` — reference a file.** Typing `@` at a word boundary opens a popup listing the files the model could be shown: workspace files, hidden and `.gitignore`-excluded paths skipped, capped at 20 000 entries. `↑`/`↓` move, `Enter`/`Tab` accept, `Esc` closes; the popup never takes focus. Accepting inserts `@path` into the text.
+- **`/` — reference a skill.** Typing `/` lists the workspace skills (`.data/skills`). Accepting inserts the plain text `/skill-name` into the message — nothing is attached; the model resolves the token with its `use_skill` tool at run time.
+- Only one popup is open at a time: inside a word the `@` and `/` grammars are mutually exclusive, so no stacking rule is needed.
+
+### Line ranges
+
+A `#` suffix narrows a text attachment to specific lines:
+
+| Mention | Attaches |
+| --- | --- |
+| `@src/main.rs` | the whole file |
+| `@src/main.rs#12-24` | lines 12–24 |
+| `@src/main.rs#12-` | line 12 to the end of the file |
+| `@src/main.rs#12` | line 12 only |
+
+Files that cannot be sliced by lines (images, binaries) attach the whole file and say so.
+
+### What a mention becomes on send
+
+On send, every `@path` is materialized into the same attachment kinds the old picker produced — the capability rules below still apply:
 
 | Kind | How it is sent | Required model capability |
 | --- | --- | --- |
@@ -101,11 +126,11 @@ The paperclip on the left opens the file picker. Attachments fall into four kind
 
 Details:
 
-- The picker's `accept` list is narrowed by the current model's capabilities; files chosen through the OS dialog that the model cannot read are skipped with a warning.
+- The popup only offers what the current model could receive; a materialized attachment the new model does not support is removed with a message naming it.
 - Text attachments keep their original text for display and are also inlined into the request.
-- Images/PDFs/audio are sent as `data:` URLs or base64; large files significantly increase the request size.
-- After switching models, attachments that the new model does not support are removed with a message naming them.
+- Images/PDFs/audio are sent as `data:` URLs or base64; large files significantly increase the request size. Size caps: 8 MiB for text, 24 MiB for binary/image mentions (before base64).
 - Attachments belong to the **current input box**; a timer auto-resume does not pick up attachments you are still editing.
+- In the transcript, sent messages highlight `@path` tokens (including `#line` ranges) and `/skill-name` tokens as accent chips; the attachments themselves are no longer listed separately under the message.
 
 ## Context usage and compression
 
@@ -168,6 +193,8 @@ What you write is what the model sees as the base. The exact order is in [Prompt
 | Symptom | Check |
 | --- | --- |
 | Send button is greyed out | Input is empty and there are no attachments, or a profile export is running |
+| `@` popup shows "No file matches" | The popup only lists files the model could be shown (hidden and `.gitignore`-excluded paths are skipped) — type more of the path, or check the workspace |
+| A `@` reference warns "cannot be sliced by lines" | Binary/image mentions attach the whole file; `#` line ranges only work on text files |
 | Cannot pick images | Model has no **Vision** badge; fetch models again or switch models |
 | No thinking-depth selector | Model is not matched as reasoning-capable, and no effort was saved for it |
 | Usage bar keeps sweeping | Usage has not arrived; some providers do not return usage |

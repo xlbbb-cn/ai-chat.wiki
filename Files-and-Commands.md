@@ -131,7 +131,7 @@ Runs one program directly, without a shell.
 
 Behavior:
 
-- **The program must be a bare name that the OS resolves through `PATH`** — `python`, `python3`, `git`, `npm`, `node`, `cargo`, `curl`. Absolute paths (`C:\Python\python.exe`, `/usr/bin/python3`) and relative paths (`.\build\tool.exe`, `sub/tool`) are **rejected** before the risk assessment even runs. Use `run_shell` when a path is really needed.
+- **The first word resolves in two steps**: first against the **workspace script library** `<workspace>/.data/scripts` — a bare name, extension optional (`build-frontend`, `deploy.py`); the library is prepended to the child's `PATH`, so a script wins over a program with the same name. Otherwise it must be a bare program name that the OS resolves through `PATH` — `python`, `python3`, `git`, `npm`, `node`, `cargo`, `curl`. Absolute paths (`C:\Python\python.exe`, `/usr/bin/python3`) and relative paths (`.\build\tool.exe`, `sub/tool`) are **rejected** before the risk assessment even runs. Use `run_shell` when a path is really needed.
 - The first word is the program; the rest are arguments.
 - Quotes and backslash escapes are supported.
 - **No** pipes, redirection, `&&`, `||`, `$VAR` or glob expansion — use `run_shell` for those.
@@ -141,6 +141,19 @@ Behavior:
 - L0–L6 risk assessment runs before execution; L0–L3 require confirmation.
 
 Good for: `git`, `npm`, `node`, `cargo`, `python`, `curl`.
+
+### Workspace script library
+
+`run_cmd` maintains a script library at `<workspace>/.data/scripts` (created at startup, shared by the whole workspace):
+
+```json
+{ "action": "list" }
+```
+
+- `list` shows every library script with its interpreter, the `@description` / `@usage` header comments and its use count. Metadata is read only from header comments (`#`, `//`, `REM` or `::`).
+- The library is listed in the system prompt, so the model reuses an existing script instead of retyping a long command. Convention: save a multi-step command as a script once it has succeeded at least twice, or whenever you ask to keep it; prefer `.ps1` on Windows and `.sh` on Linux/macOS; keep it argument-driven and self-contained; never store credentials in it.
+- A script whose body contains destructive or sensitive patterns asks for confirmation once; the approval is remembered for that exact content until the file changes.
+- Scripts are ordinary files: manage them with `file_actions`, keep them in version control; profile backups include `workspace/scripts/`.
 
 ## `run_shell`
 
@@ -206,7 +219,7 @@ Not for:
 
 - a dev server that must survive across user turns. Start that outside the app.
 
-**Tools → Background serve processes** lists running/exited processes with pid, uptime, cwd and recent output, and lets you stop them manually.
+Running serve processes are shown in the transcript's **Background** card (pid, uptime, a Stop button), next to the background tasks of the same reply; the model can also list and stop them with the `serve` actions above.
 
 ## Background tasks (`run_in_background`)
 
@@ -243,6 +256,7 @@ With **Settings → Runtime & Debug → Background execution** on, these accept 
 1. The tool result is a placeholder with a `bg-…` id — the model is told to continue with other work.
 2. The real output is injected before its **next request** as a `user` message starting with `[BACKGROUND TASK RESULT …]`, and stored on the assistant row so a reload or session switch keeps it.
 3. If the model tries to produce the final answer while a task is still running, the turn is held open (max 3 rounds × 120 s); after that the remainder is cancelled.
+4. The result is **not** appended to the chat transcript as a message. Progress and results are visible in the **Background** card at the end of the reply — and to the model.
 
 ### Managing tasks
 
@@ -255,7 +269,7 @@ The model gets the `background_task` tool:
 | `get` | `task_id` | Full result of one finished task |
 | `cancel` | `task_id` or `"all"` | Kill the process tree and discard the result |
 
-You can cancel from the task bar above the composer; `list_background_tasks` / `cancel_background_task` back that UI.
+You can cancel from the **Background** card at the end of the reply — one Cancel button per task, Stop per serve process; `list_background_tasks` / `cancel_background_task` back that UI.
 
 ### Limits and cleanup
 
@@ -321,5 +335,5 @@ For multi-page scraping or article extraction, prefer the MCP fetch server (see 
 | serve process is gone next turn | By design: serve trees are killed at turn end |
 | `run_in_background` is not in the tool schema | Turn on **Settings → Runtime & Debug → Background execution** |
 | A background task never delivers a result | It was cancelled, or the turn ended; start it again in the current turn |
-| The turn keeps waiting | A task is still running: wait for it, or cancel it from the task bar / `background_task action="cancel"` |
+| The turn keeps waiting | A task is still running: wait for it, or cancel it from the Background card / `background_task action="cancel"` |
 | Output is truncated | Tool results keep head 6,000 + tail 2,000 characters; narrow the query or read in ranges |

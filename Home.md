@@ -6,7 +6,7 @@
 
 AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
 
-> This Wiki documents **AI Chat v2.6.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
+> This Wiki documents **AI Chat v2.9.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
 
 Typical use cases:
 
@@ -30,17 +30,17 @@ See [Quick Start](Quick-Start) for the full first-run walkthrough.
 | --- | --- |
 | Install, configure an API, first chat | [Quick Start](Quick-Start) |
 | Build from source, package, publish | [Installation and Build](Installation-and-Build) |
-| Chat, model parameters, attachments, reasoning, context | [Interface and Chat](Interface-and-Chat) |
+| Chat, model parameters, `@file` / `/skill` mentions, reasoning, context | [Interface and Chat](Interface-and-Chat) |
 | New/search/favorite/archive/fork sessions | [Sessions and History](Sessions-and-History) |
 | Switch workspaces, understand `.data` and app data | [Workspace and Data](Workspace-and-Data) |
 | Write a skill, restrict its tools and commands | [Skills](Skills) |
 | Enable tools, understand risk levels and confirmations | [Tools Overview](Tools-Overview) |
-| Read/write files, run commands, background serve | [Files and Commands](Files-and-Commands) |
+| Read/write files, run commands and workspace scripts, background serve | [Files and Commands](Files-and-Commands) |
 | Run slow tools, MCP calls or sub-agents in the background | [Files and Commands](Files-and-Commands#background-tasks-run_in_background), [Tools Overview](Tools-Overview#background-tool-tasks) |
 | Memory, todos, delayed timers | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Connect a Neo4j knowledge graph | [Knowledge Graph](Knowledge-Graph) |
 | Add MCP servers | [MCP Servers](MCP-Servers) |
-| Configure LLM / CLI / cloud sub-agents | [Sub-Agents](Sub-Agents) |
+| Configure LLM / CLI / cloud sub-agents, mission bus and planner takeover | [Sub-Agents](Sub-Agents) |
 | System prompt, context compression, reasoning | [Prompts and Context](Prompts-and-Context) |
 | `config.json`, profiles, export/import | [Configuration and Backup](Configuration-and-Backup) |
 | Request monitor, tool logs, mission monitor | [Monitoring and Logs](Monitoring-and-Logs) |

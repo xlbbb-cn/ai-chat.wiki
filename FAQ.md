@@ -173,7 +173,6 @@ When filing an issue, include:
 Do not publish:
 
 - API keys;
-- Neo4j passwords;
 - MCP `auth_token` / `env`;
 - full `config.json` / `mcp_servers.json` (redact first);
 - `chat.db` containing user data.

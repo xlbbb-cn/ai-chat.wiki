@@ -12,7 +12,6 @@ Tools are the "what can the model do to the local world" switches. All built-in 
 | Memory | `memory` | `memory` | Four scopes: session / user / repo / evolution | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Todos | `todo_list` (alias `todo`) | `todos` | Session-level plan and progress | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Timer | `timer` | `timer_set` / `timer_list` / `timer_cancel` | Resume the chat later | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
-| Knowledge Graph | `knowledge_graph` | `knowledge_graph` | Execute Neo4j Cypher | [Knowledge Graph](Knowledge-Graph) |
 
 The state is stored in `config.selected_tools`; changes apply to the next request without a restart.
 
@@ -75,7 +74,7 @@ These are not controlled by the Tools panel; they depend on context:
 | `timer_*` | The Timer tool is enabled |
 | `background_task` | **Settings → Runtime & Debug → Background execution** is on (manages `run_in_background` tasks) |
 
-Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` / `knowledge_graph` belong to the main agent. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` — it may evolve skills and must be able to remember what it learned.
+Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` belong to the main agent. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` — it may evolve skills and must be able to remember what it learned.
 
 ## Risk levels L0–L6
 
@@ -138,7 +137,7 @@ Start small:
 2. **Memory + Todos**: let it remember conclusions and maintain a plan.
 3. **Run Command**: start with read-only commands such as `git status` or `ls`.
 4. **Run Script**: enable when you need pipes, loops or builds.
-5. **Knowledge Graph / MCP / Sub-Agents**: as needed.
+5. **MCP / Sub-Agents**: as needed.
 
 Do not enable high-privilege tools in a workspace containing production secrets, production databases or unrecoverable data.
 
@@ -146,5 +145,4 @@ Do not enable high-privilege tools in a workspace containing production secrets,
 
 - [Files and Commands](Files-and-Commands)
 - [Memory, Todos and Timers](Memory-Todos-and-Timers)
-- [Knowledge Graph](Knowledge-Graph)
 - [Security and Boundaries](Security-and-Boundaries)

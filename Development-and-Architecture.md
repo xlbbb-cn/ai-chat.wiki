@@ -12,7 +12,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 | HTTP / streaming | `reqwest` + `futures-util` (SSE) |
 | Database | `rusqlite` (SQLite) |
 | Serialization | `serde` / `serde_json` / `serde_yaml` |
-| Knowledge graph | `neo4rs` (Neo4j Bolt) |
+| Knowledge graph client (library, not a tool) | `neo4rs` (Neo4j Bolt) |
 | Packaging | Tauri bundler; GitHub Actions |
 
 ## Stack and architecture
@@ -39,7 +39,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 │ logger.rs          file / terminal logging                                    │
 │ process_guard.rs   child registry and process-tree cleanup                    │
 │ tools/             files, commands, patches, search, risk, memory, todos,     │
-│                    timers, background tasks, Neo4j                           │
+│                    timers, background tasks                                   │
 │ db.rs              SQLite: history / api_requests / interaction_log / missions│
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        ▼
@@ -148,8 +148,8 @@ ai-chat/
 │  │  ├─ background.rs
 │  │  ├─ memory.rs
 │  │  ├─ todos.rs
-│  │  ├─ timer.rs
-│  │  └─ neo4j_db.rs
+│  │  └─ timer.rs
+│  ├─ utils/knowledge_graph/ knowledge graph client library (not wired into the tool set)
 │  ├─ capabilities/default.json Tauri permissions
 │  └─ tauri.conf.json
 ├─ scripts/sync-version.cjs     3-way version sync
@@ -241,7 +241,7 @@ From the README:
 - Update the schema and tests when changing Rust tools.
 - When adding a Tauri plugin, add the crate, register `.plugin(...)`, and add the permission to `capabilities/default.json` (Tauri 2 denies by default).
 - Before committing, run `npx tsc --noEmit` and `cargo check`; run `cargo test` for tool logic.
-- Never commit real API keys, Neo4j passwords or user data.
+- Never commit real API keys or user data.
 
 ## License
 

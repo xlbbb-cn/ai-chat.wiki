@@ -126,7 +126,6 @@ None of these is required for the first chat:
 | External MCP tools | **MCP** | [MCP Servers](MCP-Servers) |
 | Sub-agents and orchestration | **Agents** | [Sub-Agents](Sub-Agents) |
 | Memory / todos / timers | **Tools** | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
-| Neo4j knowledge graph | **Tools** | [Knowledge Graph](Knowledge-Graph) |
 
 ## 6. Where the data lives
 

@@ -60,19 +60,15 @@ AI Chat configuration has two layers:
 | `self_evolution_mode` | boolean | `false` | Let the assistant evolve its own skills; forces `file_actions` + `memory` on |
 | `background_tools` | boolean | `false` | Advertise `run_in_background` on `run_cmd` / `run_shell` / `file_actions` search / MCP tools / `call_subagent` (Settings → Runtime & Debug → Background execution) |
 | `workspace_dir` | string? | empty | Absolute workspace path; empty = default |
-| `kg_engine` | string? | `neo4j` | Knowledge graph engine |
-| `neo4j_uri` | string? | `bolt://localhost:7687` | Neo4j Bolt endpoint |
-| `neo4j_user` | string? | `neo4j` | Neo4j user |
-| `neo4j_password` | string? | empty | Neo4j password; stored in plaintext |
 | `auto_accept_confirm_kinds` | string[] | `[]` | Auto-accept kinds; `"*"` = all |
 
 `selected_tools` values:
 
 ```text
-file_actions, run_cmd, run_shell, memory, todo_list, timer, knowledge_graph
+file_actions, run_cmd, run_shell, memory, todo_list, timer
 ```
 
-Alias: `todo`. `todo_list` is exposed to the model as `todos`.
+Alias: `todo`. `todo_list` is exposed to the model as `todos`. Retired ids (for example `knowledge_graph`) are dropped from `selected_tools` on load and on save.
 
 > `self_evolution_mode: true` **forces** `file_actions` and `memory` into `selected_tools`. The app rewrites the selection on every save and on startup, so the Tools panel, a profile, a backup restore or a hand-edited `config.json` cannot switch them off while the mode is on. It also unlocks the `evolution` memory scope and lets the assistant install, edit and delete skills under `<workspace>/.data/skills`.
 
@@ -115,10 +111,6 @@ dangerous, system_config, user_software, user_data, external_agent, *
   "selected_tools": ["file_actions", "memory", "todo_list", "timer"],
   "background_tools": true,
   "workspace_dir": "D:/projects/my-repo",
-  "kg_engine": "neo4j",
-  "neo4j_uri": "bolt://localhost:7687",
-  "neo4j_user": "neo4j",
-  "neo4j_password": "your_password",
   "theme": "auto",
   "language": "en",
   "log_retention_days": 90,
@@ -127,7 +119,7 @@ dangerous, system_config, user_software, user_data, external_agent, *
 }
 ```
 
-> Fully quit the app before editing `config.json`; otherwise the Settings panel may overwrite the file with its in-memory values. Neo4j connection settings are edited this way.
+> Fully quit the app before editing `config.json`; otherwise the Settings panel may overwrite the file with its in-memory values.
 
 ## Profiles
 
@@ -236,7 +228,7 @@ If the workspace path changed, select it again in Settings or edit `config.works
 
 ## Security
 
-- API keys and Neo4j passwords in `config.json` are **plaintext**.
+- API keys in `config.json` are **plaintext**.
 - `auth_token` and `env` in `mcp_servers.json` are plaintext too.
 - Do not commit the app data directory to Git.
 - Use full-disk encryption on shared machines; protect exported zips.

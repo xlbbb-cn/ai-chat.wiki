@@ -20,7 +20,7 @@ Top toolbar:
 | Agents | Sub-agent list and orchestration settings |
 | Skills | Workspace skills, enable/edit |
 | MCP | MCP server management |
-| Tools | Built-in tool toggles, knowledge-graph engine, auto-accept |
+| Tools | Built-in tool toggles, auto-accept |
 | History | Search, favorite, archive, rename, delete sessions |
 | Settings | Appearance, workspace, API, system message, advanced, runtime, about |
 

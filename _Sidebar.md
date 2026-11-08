@@ -13,7 +13,6 @@
 - [Tools Overview](Tools-Overview)
 - [Files and Commands](Files-and-Commands)
 - [Memory, Todos and Timers](Memory-Todos-and-Timers)
-- [Knowledge Graph](Knowledge-Graph)
 - [MCP Servers](MCP-Servers)
 - [Sub-Agents](Sub-Agents)
 

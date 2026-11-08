@@ -38,7 +38,6 @@ See [Quick Start](Quick-Start) for the full first-run walkthrough.
 | Read/write files, run commands and workspace scripts, background serve | [Files and Commands](Files-and-Commands) |
 | Run slow tools, MCP calls or sub-agents in the background | [Files and Commands](Files-and-Commands#background-tasks-run_in_background), [Tools Overview](Tools-Overview#background-tool-tasks) |
 | Memory, todos, delayed timers | [Memory, Todos and Timers](Memory-Todos-and-Timers) |
-| Connect a Neo4j knowledge graph | [Knowledge Graph](Knowledge-Graph) |
 | Add MCP servers | [MCP Servers](MCP-Servers) |
 | Configure LLM / CLI / cloud sub-agents, mission bus and planner takeover | [Sub-Agents](Sub-Agents) |
 | System prompt, context compression, reasoning | [Prompts and Context](Prompts-and-Context) |
@@ -62,7 +61,6 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 | **Prompt ownership** — no default persona; your system message is the base, tool/skill guidance is appended | ✅ | ◐ assistant prompts | ◐ prompt library | ◐ per-model prompt |
 | **Local request audit** — body, tokens, latency, status, errors | ✅ | ◐ history only | ◐ history only | ◐ history + server log |
 | **Background execution** — slow tools, MCP calls and sub-agents keep running while the model works | ✅ | — | — | — |
-| **Knowledge graph** — Neo4j-backed tool | ✅ | — | — | — |
 
 <sub>✅ built in · ◐ partial or adjacent · — not offered. Based on public documentation as of October 2026.</sub>
 
@@ -74,7 +72,7 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 | Core Features → Chat | [Interface and Chat](Interface-and-Chat), [Sessions and History](Sessions-and-History) |
 | Core Features → Sub-Agent Orchestration | [Sub-Agents](Sub-Agents) |
 | Core Features → Skill System | [Skills](Skills) |
-| Core Features → Tool System | [Tools Overview](Tools-Overview), [Files and Commands](Files-and-Commands), [Memory, Todos and Timers](Memory-Todos-and-Timers), [Knowledge Graph](Knowledge-Graph) |
+| Core Features → Tool System | [Tools Overview](Tools-Overview), [Files and Commands](Files-and-Commands), [Memory, Todos and Timers](Memory-Todos-and-Timers) |
 | Core Features → MCP Management | [MCP Servers](MCP-Servers) |
 | Core Features → Local Persistence & Operations | [Workspace and Data](Workspace-and-Data), [Configuration and Backup](Configuration-and-Backup), [Monitoring and Logs](Monitoring-and-Logs) |
 | First Principles Design | [Development and Architecture](Development-and-Architecture#design-principles) |

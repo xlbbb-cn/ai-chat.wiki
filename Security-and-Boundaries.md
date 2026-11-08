@@ -134,7 +134,7 @@ Skills, MCP responses, web pages and file contents can contain malicious instruc
 
 ## Secrets and data
 
-- `api_key` and `neo4j_password` in `config.json` are plaintext;
+- `api_key` in `config.json` is plaintext;
 - `auth_token` and `env` in `mcp_servers.json` are plaintext;
 - `interaction_log` in `chat.db` may contain full request bodies, file contents and key fragments;
 - exported zips contain all of the above.
@@ -158,7 +158,6 @@ Recommendations:
 - [ ] Auto-accept is off; if needed, use the smallest subset of L0–L3.
 - [ ] MCP servers come from trusted sources and use least-privilege tokens.
 - [ ] CLI/cloud sub-agents keep **Require approval** on.
-- [ ] Neo4j uses a dedicated read-only account if you only query.
 - [ ] Production secrets are not placed in workspace files.
 - [ ] Inspect `interaction_log` and exported zips regularly.
 

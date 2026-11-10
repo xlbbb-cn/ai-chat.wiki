@@ -6,7 +6,7 @@
 
 AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
 
-> This Wiki documents **AI Chat v2.9.0**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
+> This Wiki documents **AI Chat v2.9.5**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
 
 Typical use cases:
 

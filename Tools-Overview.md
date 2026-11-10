@@ -56,7 +56,8 @@ Background tasks keep every normal check: risk assessment and confirmation still
 
 - the two switches in the Tools panel are shown locked (checked, greyed out, marked *Required*);
 - the backend enforces the same invariant (`AppConfig::effective_tools()`), so the Tools panel, a profile, a backup restore or a hand-edited `config.json` cannot switch them off;
-- `use_skill` is advertised even when no skill is enabled yet, so a skill the assistant just wrote can be loaded in the same turn.
+- `use_skill` is advertised even when no skill is enabled yet, so a skill the assistant just wrote can be loaded in the same turn;
+- the model also receives `mcp_self` (see [MCP Servers](MCP-Servers)) and the dedicated `evolution` memory scope.
 
 Turning the mode off leaves the selection alone — the tools simply become optional again.
 
@@ -70,11 +71,29 @@ These are not controlled by the Tools panel; they depend on context:
 | `skill_read` | An enabled/loaded skill directory is accessible |
 | `call_subagent` | **Agents → Automatic orchestration** is on and at least one sub-agent is enabled |
 | MCP tools | At least one MCP server is enabled under **MCP**; names come from the server |
+| `mcp_self` | Self-evolution mode is on — build/register/start the assistant's own MCP servers |
 | `todos` | The Todos tool is enabled |
 | `timer_*` | The Timer tool is enabled |
 | `background_task` | **Settings → Runtime & Debug → Background execution** is on (manages `run_in_background` tasks) |
 
-Sub-agents only get the execution tools `file_actions` / `run_cmd` / `run_shell` from the panel; `timer` is always filtered, and `memory` / `todos` belong to the main agent. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` — it may evolve skills and must be able to remember what it learned.
+Sub-agents get the tools their `allowed_tools` list grants, minus `timer` (a chat-session tool that would resume a conversation later). Every `llm` sub-agent starts with the shared `memory` tool (the panel offers it and you can uncheck it per agent): `session` scope is keyed by the main chat's session id and `user` / `repo` are workspace files, so a task can search what the main agent already learned. In self-evolution mode a sub-agent additionally receives `file_actions` and `memory` forced on — it may evolve skills and must be able to remember what it learned. `mcp_self` is never handed to a sub-agent.
+
+## Turn budget and failing tools
+
+**Settings → Advanced** caps a turn (both `0` = unlimited):
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `main_agent_max_rounds` | 40 | Requests per turn |
+| `main_agent_max_tool_calls` | 120 | Tool calls per turn |
+
+When a limit is spent the turn does not die mid-flight: a context-budget marker is appended and **one wrap-up request** goes out with the same tool list but tool use forbidden, so the model answers from what it already collected. A tool call in that final round is answered with a notice instead of executing.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `tool_failure_limit` | 3 | Consecutive failures before a tool is disabled for the rest of the session |
+
+The counter is per session and per tool; one success resets it. A disabled tool stays advertised until the next turn (the prompt prefix, and its cache, stay stable) but is refused with a notice; it reappears in the payload on the next turn or after the limit is changed. The guard is shared between the main agent, its sub-agents and the main-agent helper, so a tool the chat gave up on does not keep failing in parallel.
 
 ## Risk levels L0–L6
 

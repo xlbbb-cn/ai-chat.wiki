@@ -2,7 +2,12 @@
 
 MCP (Model Context Protocol) servers bring external tools and data sources into the chat. Once enabled, a server's tools appear as ordinary functions in the model's tool list and can be called like built-in tools.
 
-Configuration is stored in `mcp_servers.json` in the app data directory and does not switch with the workspace; however, stdio servers run with the **current workspace** as their working directory.
+Configuration has two rosters, merged on read:
+
+- servers you create in the panel live in `mcp_servers.json` in the app data directory and do not switch with the workspace;
+- servers the assistant built itself (self-evolution mode only) live in `<workspace>/.data/mcp.conf` next to their scripts and **do** switch with the workspace.
+
+On an id clash the panel entry wins. Either way, stdio servers run with the **current workspace** as their working directory.
 
 ## Panel and lifecycle
 
@@ -13,6 +18,7 @@ Open **MCP** in the top toolbar:
 | Toggle | Enable/disable; enabling a stdio server starts it immediately, disabling stops it |
 | Name | Display name and log identifier |
 | Transport summary | `stdio: command args` or `transport: url` |
+| `self-built` badge | Marks a server the assistant created in self-evolution mode; edit/delete writes the workspace `mcp.conf`, never app data |
 | ⚡ Test connection | Sends a real `initialize` handshake; opens logs automatically |
 | Logs | Diagnostic log for the server (refreshes every 1.5 s); can be cleared |
 | Edit / Delete | Modify or remove |
@@ -90,6 +96,19 @@ Using the official filesystem server:
 | GitHub | `npx` | `-y @modelcontextprotocol/server-github`; put `GITHUB_PERSONAL_ACCESS_TOKEN=...` in env |
 
 Package names and arguments change upstream; check the server's README. Test the connection first.
+
+## Self-built servers (self-evolution mode)
+
+With **Settings → self-evolution mode** on, the assistant gets the `mcp_self` tool and can build a small stdio server itself:
+
+- it writes a script under `<workspace>/.data/mcp/<slug>/` (a `.bak.<n>` copy is kept on update) and registers it in the workspace roster `<workspace>/.data/mcp.conf`;
+- the backend picks the interpreter from a whitelist (`python` / `node` / `shell`) — the model can only turn workspace code into a server, never register an arbitrary command;
+- actions: `list` / `write` / `enable` / `disable` / `test` / `restart` / `logs` / `remove`. Writing, enabling and removal ask for confirmation once (the `user_software` kind, auto-acceptable via Settings → auto-accept);
+- a new entry is registered **disabled**; if a start fails the `tools/list` handshake it stays disabled, so a broken server can never stall later requests — `logs` returns the log tail so the model can fix its own script;
+- the tool registry is rebuilt at the next request boundary once the roster changes, so *write → enable → call* works within one turn;
+- sub-agents and the main-agent helper never receive `mcp_self` — they would race on the roster and a confirmation dialog would block a mission.
+
+The panel shows these rows with a `self-built` badge; editing or deleting one writes the workspace file. You can also hand-edit `<workspace>/.data/mcp.conf` and use the server's **restart** action (or the panel's edit) to pick the change up.
 
 ## Add a remote server
 
@@ -175,5 +194,6 @@ tools/call failed: ...
 | Empty tool list | Does the server implement `tools/list`? Is it enabled? Check the log |
 | Tool name collision | Enable only one same-named server, or choose a different implementation |
 | Tool fails once after switching workspaces | stdio was stopped; the next call restarts it |
+| Self-built server never enables | A start that fails `tools/list` leaves it disabled; open **Logs** and fix the script, then start again |
 | Process left behind | Normal exit cleans up; Windows job object handles crashes. Check Task Manager |
 | Arguments contain spaces | The UI splits on whitespace; use a wrapper script or edit `mcp_servers.json` |

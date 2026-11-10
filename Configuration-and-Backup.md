@@ -2,16 +2,16 @@
 
 AI Chat configuration has two layers:
 
-- **Application-level**: `config.json`, `mcp_servers.json`, `sub_agents.json`, `profiles.json`, `timers.json` in the OS app data directory.
-- **Workspace-level**: `<workspace>/.data/` with the chat database, skills, memory, todos and skill status.
+- **Application-level**: `config.json`, `mcp_servers.json`, `sub_agents.json`, `profiles.json` in the OS app data directory.
+- **Workspace-level**: `<workspace>/.data/` with the chat database, skills, memory, todos, timers, skill status, the `run_cmd` script library and the workspace MCP roster.
 
 ## App data directory
 
 | Platform | Path |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\ai-chat\` |
-| macOS | `~/Library/Application Support/ai-chat/` |
-| Linux | `~/.local/share/ai-chat/` |
+| Windows | `%APPDATA%\com.leonard.aichat\` (Roaming) |
+| macOS | `~/Library/Application Support/com.leonard.aichat/` |
+| Linux | `~/.local/share/com.leonard.aichat/` |
 
 | File | Contents |
 | --- | --- |
@@ -19,7 +19,8 @@ AI Chat configuration has two layers:
 | `mcp_servers.json` | MCP server definitions |
 | `sub_agents.json` | Sub-agents + orchestration |
 | `profiles.json` | In-app **Profiles** |
-| `timers.json` | Pending delay timers |
+| `agents/` | `llm` agent definitions (Markdown) + the `index.yaml` discovery manifest |
+| `shadow/` | Primary-instance lock + one forked `config-<timestamp>-<id>/` per extra window (see [Multiple windows](#multiple-windows)) |
 | `app.log` | Debug-build logs (release builds do not write it by default) |
 | `workspace/` | Default workspace |
 
@@ -60,6 +61,10 @@ AI Chat configuration has two layers:
 | `self_evolution_mode` | boolean | `false` | Let the assistant evolve its own skills; forces `file_actions` + `memory` on |
 | `background_tools` | boolean | `false` | Advertise `run_in_background` on `run_cmd` / `run_shell` / `file_actions` search / MCP tools / `call_subagent` (Settings → Runtime & Debug → Background execution) |
 | `workspace_dir` | string? | empty | Absolute workspace path; empty = default |
+| `workspace_history` | string[] | `[]` | Recently used workspaces (newest first, max 10); rendered as a picker in Settings → Workspace |
+| `main_agent_max_rounds` | number | `40` | Requests the main agent may spend per turn (Settings → Advanced); `0` = unlimited, clamped to ≤ 1000 |
+| `main_agent_max_tool_calls` | number | `120` | Tool calls per turn; `0` = unlimited, clamped to ≤ 5000 |
+| `tool_failure_limit` | number | `3` | Consecutive failures before a tool is disabled for the rest of the session; `0` = off |
 | `auto_accept_confirm_kinds` | string[] | `[]` | Auto-accept kinds; `"*"` = all |
 
 `selected_tools` values:
@@ -83,8 +88,8 @@ dangerous, system_config, user_software, user_data, external_agent, *
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `theme` | string? | `auto` | `auto` / `light` / `dark` |
-| `palette` | string? | `default` | Colour scheme: `default` / `fig` / `cream`; each ships a light and a dark token set |
-| `single_instance` | boolean | `false` | Release builds only: a second launch focuses the running window instead of starting a copy (applies on next launch) |
+| `palette` | string? | `default` | Colour scheme: `default` / `sakura` / `cream`; each ships a light and a dark token set |
+| `single_instance` | boolean | `false` | Release builds only. On: a second launch focuses the running window. Off: every launch becomes a window (see [Multiple windows](#multiple-windows)). Applies on next launch |
 | `language` | string? | auto | `en` / `zh-CN` / `zh-TW` |
 | `logger_output` | string | `file` | `file` / `println`; debug builds only |
 | `log_retention_days` | number | `90` | Request/interaction log retention; `0` = forever |
@@ -111,6 +116,9 @@ dangerous, system_config, user_software, user_data, external_agent, *
   "selected_tools": ["file_actions", "memory", "todo_list", "timer"],
   "background_tools": true,
   "workspace_dir": "D:/projects/my-repo",
+  "main_agent_max_rounds": 40,
+  "main_agent_max_tool_calls": 120,
+  "tool_failure_limit": 3,
   "theme": "auto",
   "language": "en",
   "log_retention_days": 90,
@@ -169,6 +177,8 @@ workspace/memory/...    current workspace memory
 workspace/todos/...     current workspace todos
 workspace/skills/...    current workspace skills
 workspace/scripts/...   run_cmd script library
+workspace/mcp/...       self-built MCP server scripts (self-evolution mode)
+workspace/mcp.conf      roster of those servers
 workspace/skills.status skill enablement
 chat.db                 SQLite snapshot (VACUUM INTO)
 ```
@@ -185,18 +195,16 @@ Import:
 2. writes `sub_agents.json`;
 3. writes `profiles.json` (only if it is a real profiles file);
 4. **merges `agents/**/*.md`** into the app-global `agents/` store (an identical file is left untouched);
-5. restores `workspace/memory`, `workspace/todos` and `workspace/skills` into the **current** workspace's `.data`;
+5. restores `workspace/memory`, `workspace/todos`, `workspace/skills`, `workspace/scripts`, `workspace/mcp` and `workspace/mcp.conf` into the **current** workspace's `.data`;
 6. restores `workspace/skills.status`.
 
 It does **not** currently restore:
 
-- `mcp_servers.json`
 - `chat.db`
 
-The zip contains both, but the import path does not write them back. For a complete migration:
+The zip contains it, but the import path does not write it back. For history: quit the app and copy `chat.db` to `<workspace>/.data/chat.db`.
 
-- MCP: use a Profile, or quit the app and copy `mcp_servers.json` manually;
-- history: quit the app and copy `chat.db` to `<workspace>/.data/chat.db`.
+Since v2.9.3 the import also writes the app-data `mcp_servers.json` (earlier builds exported it but ignored it on import — re-export with a current build to migrate MCP servers).
 
 > This is the current import behavior; later releases may change it. Verify the import result after upgrading.
 
@@ -206,11 +214,27 @@ The most reliable method is to quit the app and copy both locations:
 
 ```text
 <app data>/                     → config.json, mcp_servers.json, sub_agents.json,
-                                  profiles.json, timers.json
-<workspace>/.data/              → chat.db, memory/, todos/, skills/, skills.status
+                                  profiles.json, agents/, shadow/
+<workspace>/.data/              → chat.db, memory/, todos/, skills/, skills.status,
+                                  timers.json, scripts/, mcp/, mcp.conf
 ```
 
 Quit first so SQLite has no unflushed WAL.
+
+## Multiple windows
+
+`single_instance` decides whether a second launch survives at all:
+
+- **On**: the second launch hands its arguments to the running instance and the existing window is shown and focused.
+- **Off**: every launch becomes a window. The first process is the **primary** — it keeps using the shared `config.json` unchanged. Every later window is a **shadow**:
+
+  - at startup it copies the current config into `<app data>/shadow/config-<timestamp>-<id>/config.json`;
+  - `workspace_dir` in that copy is rewritten to a fork under its own `workspace/` — **two windows never share a workspace**, so they never contend for one SQLite database;
+  - a shadow writes only its fork; on exit the copy is deleted and only `workspace_history` is merged back into the shared config (the shadow's temporary workspace is filtered out);
+  - clearing `workspace_dir` in a shadow resets it to its own fork, never the shared default workspace;
+  - a forked window says so in Settings → Workspace; a copy left behind by a crashed window is swept at the next startup.
+
+Settings → Workspace lists the recently used directories (`workspace_history`, newest first, max 10). Picking one only *stages* it — **Save Changes** applies the switch. The workspace name in the titlebar carries a thin red underline, so a window running on a fork is easy to spot.
 
 ## Moving to a new machine
 
@@ -240,7 +264,7 @@ If the workspace path changed, select it again in Settings or edit `config.works
 | Symptom | Check |
 | --- | --- |
 | Config changes do not apply | Fully quit and restart; did the Settings panel overwrite? |
-| MCP servers disappeared after import | v2.1.0 does not write `mcp_servers.json`; copy it manually or use a Profile |
+| MCP servers disappeared after import | Builds before v2.9.3 exported but did not restore `mcp_servers.json`; copy it manually or re-export with a current build |
 | History disappeared after import | `chat.db` is not restored automatically; copy it manually |
 | Skill toggles are wrong after import | Is `skills.status` in the zip? Was it restored into the right workspace? |
 | Applying a profile does not change the model | Profiles do not include model/API; they only switch tools, agents, MCP and orchestration |

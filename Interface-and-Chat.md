@@ -6,11 +6,12 @@ This page covers the window layout and a complete chat turn: how models are conf
 
 The app uses a frameless window with a custom title bar:
 
-- The left side shows the current workspace folder name.
+- The left side shows the current workspace folder name with a thin red underline.
 - The middle is the drag region (`data-tauri-drag-region`); double-click maximizes/restores.
 - The right side has the `⋯` menu and window controls (left on macOS, right on Windows/Linux).
-- The `⋯` menu contains: open app data directory, open workspace directory, export profile, restore profile, Markdown editor, About AI Chat.
+- The `⋯` menu contains: open app data directory, open workspace directory, open deliverables folder (the sub-agent exchange area `.data/tmp`), export profile, restore profile, Markdown editor, About AI Chat.
 - On macOS the app additionally shows the native menu bar (File / Edit / Tools / About). On Windows and Linux no native menu bar is drawn — the title-bar `⋯` menu above is the only menu, and the webview handles the clipboard shortcuts natively.
+- An empty chat (no messages yet) shows a hopping smiley face.
 
 Top toolbar:
 
@@ -85,7 +86,7 @@ The choice is stored per model in `config.model_reasoning_effort[model]` and sen
 - Type **`@`** to reference a workspace file and **`/`** to reference a workspace skill — both open a picker that never steals focus (see [Composer mentions](#composer-mentions-file-skill)).
 - **Background work is grouped, not sprinkled**: running background tasks and serve processes appear in one collapsible **Background** card at the end of the reply that started them, with running/waiting counters and cancel/stop buttons. Their results are delivered to the model — they are not printed into the transcript as chat bubbles.
 - The newest assistant reply mirrors the session's **working plan**: a compact todo card with a completed/total counter and the running item. It restores with the session, so a reloaded conversation still shows the current plan; older replies stay clean.
-- Replies stream over SSE; the send button becomes **Stop** while generating.
+- Replies stream over SSE; the send button becomes **Stop** while generating. The live tail is revealed character by character — a continuous fade cascade that spans chunk boundaries, so streaming looks like one smooth typewriter pass instead of blocky updates.
 - **The composer stays usable while a turn streams.** Pressing Enter then appends your text to the *running* turn instead of starting a new one: it is delivered as a `user` message at the next request boundary, announced in the transcript as an injected update. If the reply has already made its last request, the window is closed and your text is re-sent as a normal next turn.
 - Stop cancels the turn: the main agent stops, sub-agent process trees are killed, and remaining tasks are marked as skipped.
 - Reasoning models may show a collapsible **Thought Process** block; during streaming it previews the last few lines.
@@ -113,20 +114,38 @@ A `#` suffix narrows a text attachment to specific lines:
 
 Files that cannot be sliced by lines (images, binaries) attach the whole file and say so.
 
+### PDF mentions count pages
+
+A PDF has no lines, so its `#` suffix counts **pages**:
+
+| Mention | Converts |
+| --- | --- |
+| `@paper.pdf` | the first 60 pages |
+| `@paper.pdf#2` | page 2 |
+| `@paper.pdf#2-5` | pages 2–5 |
+| `@paper.pdf#2-` | page 2 to the last page |
+
+The pages are rendered to **Markdown text** by the built-in `pdf2md-rs` converter and inlined into the prompt like any text attachment — no model capability is involved, so a PDF mention works with models that have no **Files** badge. Details:
+
+- A progress strip above the input shows the conversion ("converting `paper.pdf` — page 3 of 30") and clears when it finishes or fails.
+- Conversions are cached at `<workspace>/.data/tmp/pdf/<name>-<digest>.md`; the same mention reuses the cache, and a converter upgrade invalidates it.
+- The prompt copy is capped at 60k characters; the cache file always holds the full conversion, so a tool can read the rest later.
+- A failed conversion (encrypted, scanned, page past the end) is reported per mention and never blocks the message.
+
 ### What a mention becomes on send
 
-On send, every `@path` is materialized into the same attachment kinds the old picker produced — the capability rules below still apply:
+On send, every `@path` is materialized into an attachment — the capability rules below still apply:
 
 | Kind | How it is sent | Required model capability |
 | --- | --- | --- |
 | Text (`txt`/`md`/code/log/JSON/CSV…) | Inlined into the prompt | None; any model |
 | Image (`png`/`jpg`/`webp`/`gif`/`svg`…) | `image_url` content part | Vision |
-| Document (currently `pdf`) | `file` content part | Files |
+| PDF (`pdf`) | Converted to Markdown and inlined (see above) | None; any model |
 | Audio (`wav`/`mp3`) | `input_audio` content part | Audio |
 
 Details:
 
-- The popup only offers what the current model could receive; a materialized attachment the new model does not support is removed with a message naming it.
+- The popup only offers what the current model could receive; a materialized attachment the new model does not support is removed with a message naming it. PDFs stay in the popup for every model, because they are sent as text.
 - Text attachments keep their original text for display and are also inlined into the request.
 - Images/PDFs/audio are sent as `data:` URLs or base64; large files significantly increase the request size. Size caps: 8 MiB for text, 24 MiB for binary/image mentions (before base64).
 - Attachments belong to the **current input box**; a timer auto-resume does not pick up attachments you are still editing.
@@ -170,7 +189,7 @@ When the assistant creates a delayed task with `timer_set`, a timer bar appears 
 - Each chip shows a label and countdown.
 - Click `×` to cancel.
 - A timer belongs to the session that created it. If it fires while you are in another session, a notice offers to insert its prompt into the current input box.
-- Pending timers are mirrored to `timers.json`; after an app restart they are re-armed, and overdue ones fire immediately.
+- Pending timers are mirrored to `<workspace>/.data/timers.json` (per workspace); after an app restart they are re-armed, and overdue ones fire immediately.
 - While timers are pending or a reply is streaming, the app asks the OS to stay awake; a **Sleep blocked** badge on this bar shows while that lock is held. It only covers idle system sleep — the display may still dim, and lid close or battery policy can still suspend.
 
 See [Memory, Todos and Timers](Memory-Todos-and-Timers).
@@ -194,7 +213,8 @@ What you write is what the model sees as the base. The exact order is in [Prompt
 | --- | --- |
 | Send button is greyed out | Input is empty and there are no attachments, or a profile export is running |
 | `@` popup shows "No file matches" | The popup only lists files the model could be shown (hidden and `.gitignore`-excluded paths are skipped) — type more of the path, or check the workspace |
-| A `@` reference warns "cannot be sliced by lines" | Binary/image mentions attach the whole file; `#` line ranges only work on text files |
+| A `@` reference warns "cannot be sliced by lines" | Binary/image mentions attach the whole file; `#` line ranges only work on text files (a PDF's `#` counts pages) |
+| A `@paper.pdf` mention fails | Encrypted or scanned PDFs cannot be converted; the message still sends, just without the attachment |
 | Cannot pick images | Model has no **Vision** badge; fetch models again or switch models |
 | No thinking-depth selector | Model is not matched as reasoning-capable, and no effort was saved for it |
 | Usage bar keeps sweeping | Usage has not arrived; some providers do not return usage |

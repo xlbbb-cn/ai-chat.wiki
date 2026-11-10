@@ -149,8 +149,8 @@ allowed-commands:
 - marks the source as `self-evolution` in `skills.status`;
 - **forces the `file_actions` and `memory` tools on** — they are locked in the Tools panel and cannot be switched off, not by the panel, not by a profile, not by a hand-edited `config.json`;
 - opens a dedicated `evolution` memory scope for verified facts (see [Memory, Todos and Timers](Memory-Todos-and-Timers));
-- injects the recorded facts into the system prompt, so the assistant reuses them instead of rediscovering them;
-- the assistant can load a skill it just wrote with `use_skill`, even before you enable it in the panel.
+- the assistant can load a skill it just wrote with `use_skill`, even before you enable it in the panel;
+- the model also receives the `mcp_self` tool and can build its own MCP servers (see [MCP Servers](MCP-Servers)).
 
 This is a high-risk switch: the model can change its own instructions. Use it briefly in a controlled workspace and inspect the `.bak` files and `git diff` afterwards.
 

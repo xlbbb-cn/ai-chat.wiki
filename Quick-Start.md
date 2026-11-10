@@ -129,13 +129,13 @@ None of these is required for the first chat:
 
 ## 6. Where the data lives
 
-Application-level files (config, MCP, sub-agents, profiles, timers, logs) live in the OS app data directory:
+Application-level files (config, MCP, sub-agents, profiles, logs) live in the OS app data directory:
 
 | Platform | Path |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\ai-chat\` |
-| macOS | `~/Library/Application Support/ai-chat/` |
-| Linux | `~/.local/share/ai-chat/` |
+| Windows | `%APPDATA%\com.leonard.aichat\` (Roaming) |
+| macOS | `~/Library/Application Support/com.leonard.aichat/` |
+| Linux | `~/.local/share/com.leonard.aichat/` |
 
 Workspace-level files live in `<workspace>/.data/`:
 
@@ -146,6 +146,9 @@ Workspace-level files live in `<workspace>/.data/`:
   todos/<session>/…       todo lists
   skills/<name>/skill.md  skills
   skills.status           skill enablement for this workspace
+  timers.json             this workspace's pending delay timers
+  scripts/                run_cmd script library
+  tmp/                    sub-agent deliverables + PDF mention cache
 ```
 
 ## 7. Next steps

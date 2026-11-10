@@ -10,7 +10,7 @@ Open **Settings → Runtime & Debug → Interaction Monitor**.
 
 ### UI
 
-The left side is the interaction list; the right side shows details.
+The panel follows the light/dark theme and the active palette like every other surface. The left side is the interaction list; the right side shows details, and the bottom third is a **session report** over the current session.
 
 List items show:
 
@@ -35,6 +35,8 @@ Details show:
 | Output | Response / tool result |
 | Metadata | Extra information |
 
+The **session report** aggregates the current session in SQL (`get_session_stats` over `api_requests` + `interaction_log`): total tokens, cache hit/miss with the weighted hit rate, the share of the context window in use, request count, thinking time per round, tool traffic and the busiest tools. The context window is looked up from the newest request's model and shows a dash when unknown; a round without thinking stores `NULL` for its reasoning time, so averages are not diluted by fake 0 ms rounds.
+
 Top controls:
 
 - **Auto-refresh**: every 2 seconds;
@@ -51,7 +53,7 @@ Top controls:
 | `mcp_call` | MCP tool invocation |
 | `mcp_response` | MCP tool result |
 
-`api_requests` also stores a metrics row: model, finish_reason, prompt/completion tokens, duration, error. The Interaction Monitor mainly displays `interaction_log`.
+`api_requests` also stores a metrics row: model, finish_reason, prompt/completion tokens, duration, reasoning time (`reasoning_ms`, the first delta after streamed reasoning) and time to first token (`first_token_ms`), plus error. The Interaction Monitor mainly displays `interaction_log`; a log row can read "· thinking 3.6s" from those columns.
 
 ### Retention
 
@@ -84,7 +86,7 @@ It shows the current session's mission records:
 | Episodic summary | Summary saved during execution |
 | Final report | Report written by `mark_mission_accomplished` |
 
-Refreshes every 2 seconds and can be refreshed manually.
+Refreshes every 2 seconds, can be refreshed manually, and has a **Deliverables folder** button that opens `<workspace>/.data/tmp` — the sub-agent deliverable exchange area — for manual cleanup.
 
 Tables:
 
@@ -111,9 +113,9 @@ Location:
 
 | Platform | Path |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\ai-chat\app.log` |
-| macOS | `~/Library/Application Support/ai-chat/app.log` |
-| Linux | `~/.local/share/ai-chat/app.log` |
+| Windows | `%APPDATA%\com.leonard.aichat\app.log` |
+| macOS | `~/Library/Application Support/com.leonard.aichat/app.log` |
+| Linux | `~/.local/share/com.leonard.aichat/app.log` |
 
 Notes:
 

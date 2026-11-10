@@ -52,14 +52,15 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Symptom | Cause / fix |
 | --- | --- |
 | `.data` is invisible | Windows hidden attribute; use a terminal or show hidden items |
-| The assistant cannot find `.data` | Normal; list/search skip it and mutations are rejected |
+| The assistant cannot find `.data` | The file tools list it like any other folder — ask it to `list ./.data` |
 | Skills/history changed after switching workspaces | Workspace-level state switches with the directory |
 | First MCP call after switching is slow | stdio was stopped; it restarts in the new workspace |
 | Database is locked | Close other processes using `chat.db`; the app waits for its own connection |
 | Disk usage is high | Lower log retention; compact the database; delete old sessions |
-| MCP/history missing after import | v2.1.0 import does not write `mcp_servers.json` or `chat.db`; copy manually |
+| MCP/history missing after import | Imports restore `mcp_servers.json` since v2.9.3; `chat.db` is still manual — copy it while the app is closed |
 | Applying a profile does not change the model | Profiles only contain tools/agents/MCP/orchestration |
 | `config.json` edits do not apply | Fully quit the app first; the Settings panel may overwrite |
+| Second window lost my settings changes | With `single_instance` off, an extra window is a shadow on a forked config; only `workspace_history` is merged back — change settings in the primary window |
 
 ## Skills
 
@@ -129,8 +130,9 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 
 | Symptom | Cause / fix |
 | --- | --- |
-| Timer never fires | App must be running; check `timers.json`; session deleted? |
-| Timers lost after restart | `timers.json` deleted/corrupted; check the app data directory |
+| Timer never fires | App must be running; check `<workspace>/.data/timers.json`; session deleted? |
+| Timers lost after restart | `timers.json` deleted/corrupted; it lives in the workspace's `.data`, not the app data directory |
+| Timer gone after switching workspaces | Timers are per workspace; switch back or set it again |
 | Fires immediately on startup | It expired while the app was closed |
 | Fires in another session | Use the notice to insert the prompt into the current input |
 | Duplicate timers | Call `timer_list` before `timer_set` |

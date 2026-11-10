@@ -12,6 +12,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 | HTTP / streaming | `reqwest` + `futures-util` (SSE) |
 | Database | `rusqlite` (SQLite) |
 | Serialization | `serde` / `serde_json` / `serde_yaml` |
+| PDF → Markdown | `pdf2md-rs` (workspace member crate, in-process) |
 | Knowledge graph client (library, not a tool) | `neo4rs` (Neo4j Bolt) |
 | Packaging | Tauri bundler; GitHub Actions |
 
@@ -27,9 +28,15 @@ For people who want to read, modify or release the code. Regular users do not ne
 ┌──────────────────────────── Tauri 2 (src-tauri/src/) ─────────┴─────────────┐
 │ lib.rs             command registration / AppState / workspace / menu / update│
 │ llm_complete.rs    Chat Completions (SSE), tool loop, compression, stop      │
+│ turn_guard.rs      turn budget (rounds/tool calls) + tool-failure guard      │
 │ agents.rs          sub-agents, planning, execution, mission state            │
 │ agents/cli.rs      local CLI child processes                                  │
 │ agents/cloud.rs    remote HTTP endpoints + polling                            │
+│ agents/files.rs    file-backed `llm` definitions (Markdown frontmatter)       │
+│ agents/mbus.rs     mission bus: pub/sub + live status registry                │
+│ agents/supervisor.rs planner supervisor (event-driven, mbus-only tools)        │
+│ instance.rs        single instance / shadow windows on forked configs         │
+│ pdf_mentions.rs    `@paper.pdf#pages` → Markdown via pdf2md-rs                │
 │ mcp.rs             stdio / SSE / HTTP / Streamable HTTP                       │
 │ skills.rs          SKILL.md parsing, skill status                             │
 │ workspace.rs       <workspace>/.data layout                                   │
@@ -39,7 +46,7 @@ For people who want to read, modify or release the code. Regular users do not ne
 │ logger.rs          file / terminal logging                                    │
 │ process_guard.rs   child registry and process-tree cleanup                    │
 │ tools/             files, commands, patches, search, risk, memory, todos,     │
-│                    timers, background tasks                                   │
+│                    timers, background tasks, self-built MCP (mcp_self)       │
 │ db.rs              SQLite: history / api_requests / interaction_log / missions│
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        ▼
@@ -76,6 +83,8 @@ For people who want to read, modify or release the code. Regular users do not ne
 | `chat-reasoning-token` | backend → frontend | Reasoning stream |
 | `chat-usage` | backend → frontend | Tokens |
 | `chat-done` / `chat-error` | backend → frontend | End / error |
+| `chat-injected` | backend → frontend | A mid-turn update or background result was attached to the assistant row |
+| `chat-notice` | backend → frontend | Floating warning/error notice (budget exhausted, tool disabled, …) |
 | `tool-call` | backend → frontend | Tool status text |
 | `todo-state` | backend → frontend | Live todo updates |
 | `skill-loaded` | backend → frontend | Skill loaded |
@@ -127,6 +136,12 @@ ai-chat/
 │  ├─ src/agents/cli.rs         CLI backend
 │  ├─ src/agents/cloud.rs       cloud backend
 │  ├─ src/agents/exchange.rs    `.data/tmp` deliverable exchange area
+│  ├─ src/agents/files.rs       `llm` definitions (Markdown parse/serialize/scan)
+│  ├─ src/agents/mbus.rs        mission bus (pub/sub + status registry)
+│  ├─ src/agents/supervisor.rs  planner supervisor
+│  ├─ src/instance.rs           single instance / shadow windows
+│  ├─ src/turn_guard.rs         turn budget + tool-failure guard
+│  ├─ src/pdf_mentions.rs       `@paper.pdf#pages` conversion + cache
 │  ├─ src/mcp.rs                MCP client
 │  ├─ src/skills.rs             SKILL.md parsing, skill status
 │  ├─ src/workspace_files.rs    workspace file listing for `@` mentions
@@ -148,7 +163,9 @@ ai-chat/
 │  │  ├─ background.rs
 │  │  ├─ memory.rs
 │  │  ├─ todos.rs
-│  │  └─ timer.rs
+│  │  ├─ timer.rs
+│  │  └─ mcp_self.rs            self-built MCP servers (self-evolution mode)
+│  ├─ utils/pdf2md-rs/          PDF → Markdown library crate (workspace member)
 │  ├─ utils/knowledge_graph/ knowledge graph client library (not wired into the tool set)
 │  ├─ capabilities/default.json Tauri permissions
 │  └─ tauri.conf.json
@@ -171,6 +188,7 @@ ai-chat/
 | `interaction_log` | LLM/tool/MCP interaction details |
 | `agent_missions` | Sub-agent missions |
 | `agent_tasks` | Tasks inside a mission |
+| `agent_bus_messages` | Mission-bus publish history (replay for the Mission panel) |
 
 ## Development commands
 

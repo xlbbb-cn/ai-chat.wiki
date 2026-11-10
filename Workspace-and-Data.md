@@ -7,7 +7,7 @@ The workspace is AI Chat's core boundary: skills, memory, todos, chat history an
 - A normal directory on disk, usually your project root.
 - File tools, command execution, CLI sub-agents and stdio MCP servers start there.
 - The app creates a hidden `.data/` folder inside it for workspace-level state.
-- The title bar shows the folder name; the native window title is `AI Chat — <full path>`.
+- The title bar shows the folder name with a thin red underline; the native window title is `AI Chat — <full path>`.
 - Title-bar `⋯` → **Open workspace directory** reveals it in the file manager.
 
 ## Default location and changing it
@@ -17,15 +17,17 @@ The workspace is AI Chat's core boundary: skills, memory, todos, chat history an
 | `workspace_dir` unset | `<app data>/workspace/` |
 | Custom | **Settings → Workspace & Profiles → Workspace Directory** |
 
+The directory field is next to a picker of recently used workspaces (`workspace_history`, newest first, max 10). Picking one only stages it — **Save Changes** applies the switch. Entries are recorded on every applied change and travel with a profile backup.
+
 App data directories:
 
 | Platform | Path |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\ai-chat\` |
-| macOS | `~/Library/Application Support/ai-chat/` |
-| Linux | `~/.local/share/ai-chat/` |
+| Windows | `%APPDATA%\com.leonard.aichat\` (Roaming) |
+| macOS | `~/Library/Application Support/com.leonard.aichat/` |
+| Linux | `~/.local/share/com.leonard.aichat/` |
 
-**Reset** clears `config.workspace_dir` and returns to the default workspace.
+**Reset** clears `config.workspace_dir` and returns to the default workspace. In a shadow window (see [Multiple windows](Configuration-and-Backup)) the reset returns to that window's own fork, never the shared default workspace.
 
 ### What happens on switch
 
@@ -35,8 +37,9 @@ After saving a new workspace:
 2. History, request monitor, interaction logs and agent missions switch to the new database.
 3. Skills and their enablement switch to the new workspace's `.data/skills` and `skills.status`.
 4. Memory and todos switch to the new workspace's `.data/memory` and `.data/todos`.
-5. Running stdio MCP children are stopped; the next tool call respawns them in the new workspace.
-6. The history panel re-queries and the title bar updates.
+5. Pending timers are flushed back to the old workspace's `.data/timers.json` and the new workspace's set is armed; overdue ones fire immediately.
+6. Running stdio MCP children are stopped; the next tool call respawns them in the new workspace.
+7. The history panel re-queries and the title bar updates.
 
 > Switching does not move the old `.data` folder. To migrate, copy it or use **Export Profile / Restore Profile**.
 
@@ -57,12 +60,17 @@ After saving a new workspace:
     skills/
       <folder>/skill.md        the one skills root (also accepts SKILL.md)
     skills.status              skill enablement and metadata for this workspace
+    timers.json                pending delay timers of this workspace
     scripts/                   run_cmd script library (bare-name scripts, created at startup)
+    mcp/
+      <slug>/server.*          self-built MCP server scripts (self-evolution mode)
+    mcp.conf                   roster of those servers (merged with the app-data mcp_servers.json)
     tmp/
       <batch-id>/              sub-agent deliverable exchange: shared/ + one folder per task
+      pdf/<stem>-<digest>.md   cached @-mention PDF→Markdown conversions
 ```
 
-`scripts/` and `tmp/` are created at startup. `tmp/` is permanent — nothing cleans it automatically; open it via **Settings → Workspace → Open deliverable exchange folder** when you want to reclaim the space. The script library is listed to the model and included in profile backups; the exchange area is not.
+`scripts/` and `tmp/` are created at startup. `tmp/` is permanent — nothing cleans it automatically; open it via the title-bar `⋯` menu (**Open deliverables folder**) or the button next to the mission monitor's refresh. The script library is listed to the model and included in profile backups; the exchange area is not.
 
 On Windows the folder has the hidden attribute; on macOS/Linux the dot prefix hides it.
 
@@ -86,7 +94,8 @@ Application-level files do not live in the workspace:
 | `mcp_servers.json` | MCP server definitions |
 | `sub_agents.json` | Sub-agents + orchestration |
 | `profiles.json` | In-app **Profiles** |
-| `timers.json` | Pending delay timers |
+| `agents/` | `llm` agent definitions (Markdown) + the `index.yaml` discovery manifest |
+| `shadow/` | Primary-instance lock + one forked config per extra window |
 | `app.log` | Debug-build logs (release builds do not write it by default) |
 | `workspace/` | Default workspace |
 

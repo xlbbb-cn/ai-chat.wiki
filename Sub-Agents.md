@@ -259,7 +259,7 @@ Rules:
 - The main agent waits for the result.
 - With **Settings → Runtime & Debug → Background execution** on, `run_in_background: true` returns a `bg-…` id immediately: the sub-agent keeps running, the main agent continues, and the report is delivered before its next request (the turn stays open until then). Sub-agents themselves never receive the flag.
 - Every call (and every planner mission) gets a **deliverable exchange directory**: `<workspace>/.data/tmp/<batch-id>/` with a `shared/` folder plus one folder per task. The sub-agent's prompt names its own and the shared folder; large outputs should be written there instead of being squeezed into the answer, and a dependent task is told to read `<exchange-root>/<task-id>/<file>`. The mission report and the `call_subagent` result list the produced files with sizes, so the main agent can open them with `file_actions`.
-- The exchange area is **permanent** — nothing cleans it automatically. Open it via **Settings → Workspace → Open deliverable exchange folder**; it is deliberately not part of the profile backup. `cloud` agents cannot reach the local workspace and return deliverables inline; `llm` and `cli` agents use the folders.
+- The exchange area is **permanent** — nothing cleans it automatically. Open it via the title-bar **`⋯` menu → Open deliverables folder** or the button next to the mission monitor's refresh; it is deliberately not part of the profile backup. `cloud` agents cannot reach the local workspace and return deliverables inline; `llm` and `cli` agents use the folders.
 - The final answer is still written by the main agent; sub-agents never reply to the user directly.
 
 ## Mission state and monitor

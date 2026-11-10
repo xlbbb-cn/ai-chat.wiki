@@ -25,7 +25,7 @@ The fourth scope exists **only while self-evolution mode is on**. It is the assi
 
 Two things make it more than a folder:
 
-1. **It is injected into the system prompt** (as *VERIFIED FACTS*, up to ~4,000 characters), so the assistant reuses what it learned instead of rediscovering it every session.
+1. **The prompt points at it, not preloads it.** The system prompt only tells the assistant to search this scope when a problem needs earlier experience; the model queries it on demand with `memory list` / `get` / `search`. (Older builds injected the entries into every request — that preload was removed because it could dominate the first request.)
 2. **Automatic conclusion recording** goes here instead of `repo` while the mode is on.
 
 The scope is rejected when the mode is off:
@@ -34,23 +34,19 @@ The scope is rejected when the mode is off:
 Error: the 'evolution' memory scope is only available while self-evolution mode is on.
 ```
 
-#### Ranking and the prompt budget
+#### Ranking and the budget
 
-Entries are not injected alphabetically. Each one carries YAML front matter (`key`, `title`, `kind`, `tags`, `importance`, `confidence`, `evidence`, `uses`, `pinned`, `source`, timestamps) and is scored by:
+Entries are not listed alphabetically. Each one carries YAML front matter (`key`, `title`, `kind`, `tags`, `importance`, `confidence`, `evidence`, `uses`, `pinned`, `source`, timestamps) and is scored by:
 
 ```text
 2 × importance + confidence + 1.5 × ln(1 + evidence) + 1.2 × ln(1 + uses) + 3 × e^(−age/30)
 ```
 
-`pinned` (or `importance ≥ 5`) floats an entry above everything else. The injector renders three tiers inside a ~4,000-character budget:
+`pinned` (or `importance ≥ 5`) floats an entry above everything else. That ranking is what `list` / `search` return — experience-weighted rather than by key — and what the Memory panel uses to mark top-tier entries. A ~4,000-character budget still exists, but it now only drives the panel's marking and the `consolidate` planner; it is never rendered into a request.
 
-1. full distilled facts for the highest-ranked entries;
-2. title-only lines for the next tier;
-3. a `+ N lower-ranked facts` pointer for the rest.
+Re-adding an existing key is an **upsert** (`evidence += 1`), a similar title merges into the existing entry, and identical bodies are collapsed at read time. Legacy files (`# key` + free text) are upgraded lazily; the prompt builder never writes.
 
-Re-adding an existing key is an **upsert** (`evidence += 1`), a similar title merges into the existing entry, and identical bodies are collapsed at read time — so repeated auto-recorded conclusions stop competing for prompt space. Legacy files (`# key` + free text) are upgraded lazily; the prompt builder never writes.
-
-Inspect the result in **Settings → Runtime & Debug → Memory** (the row only appears while the mode is on): it shows the same ranking and marks which entries fit the current budget.
+Inspect the result in **Settings → Runtime & Debug → Memory** (the row only appears while the mode is on): it shows the same ranking and marks the top tier.
 
 #### Consolidating memory into a skill
 
@@ -58,12 +54,12 @@ When the notebook grows, `memory action="consolidate"` folds a hot cluster into 
 
 | Phase | What it does |
 | --- | --- |
-| `plan` | Clusters the ranked entries by tags, title tokens and kind; reports the blocks that occupy ≥20% of the prompt budget and have at least 4 entries, with the keys and a suggested skill name |
+| `plan` | Clusters the ranked entries by tags, title tokens and kind; reports the blocks that occupy ≥20% of the budget and have at least 4 entries, with the keys and a suggested skill name |
 | `apply` | Takes `keys` + the full `skill_md`: validates the name, parses the skill, verifies every key is covered, writes the skill (with `.bak.n`), enables it in `skills.status`, and moves the entries to `<workspace>/.data/memory/evolution/archive/<skill>/` |
 | `restore` | Moves a `skill`'s archived entries back into the active notebook |
 | `list` | Lists the archives and their entry counts |
 
-`apply` is a single transaction in that order. The archive is excluded from injection, `list` and `search`, while `memory get` still resolves an archived key. A consolidated skill is enabled automatically so its one-line description reaches the prompt; its body is loaded on demand with `use_skill`, and its `allowed-commands` is deliberately empty (enabled skills merge their command allowlist globally).
+`apply` is a single transaction in that order. The archive is excluded from `list` and `search`, while `memory get` still resolves an archived key. A consolidated skill is enabled automatically so its one-line description reaches the prompt; its body is loaded on demand with `use_skill`, and its `allowed-commands` is deliberately empty (enabled skills merge their command allowlist globally).
 
 ### Actions
 
@@ -165,7 +161,7 @@ Some tasks cannot finish in one turn: a 30-minute log collection, a long build, 
 
 3. If a reply is streaming, the message is queued and sent when idle.
 4. If you moved to another session, it does not hijack the current chat; a notice offers to insert the prompt into the current input box.
-5. Timers survive an app restart: pending entries are mirrored to `timers.json`, re-armed at startup, and overdue ones fire immediately.
+5. Timers survive an app restart: pending entries are mirrored to `<workspace>/.data/timers.json`, re-armed at startup, and overdue ones fire immediately. The mirror is **per workspace** — a timer resumes a session id that only exists in that workspace's database — so switching the workspace flushes the current set back to the old file and arms the new workspace's set. A `timers.json` written by older builds in the app data directory is migrated once on startup.
 6. While a timer is pending — or any chat turn is still running — the app holds a shared `sleep-lock` that asks the OS not to idle-suspend (Windows `SetThreadExecutionState`, macOS IOPM assertion; on Linux it takes **every** inhibitor the session offers — `org.freedesktop.login1` on the system bus plus the desktop screensaver under either the freedesktop or the desktop-specific name such as MATE's `org.mate.ScreenSaver` — and releases each the way it was acquired). The lock is released once the last timer is gone and the turn has finished; failures are logged once — a session with no inhibit service states its reason a single time instead of on every re-arm — and never block the timer.
 
 ### Timer bar
@@ -227,7 +223,7 @@ A typical long task:
 | `consolidate` reports nothing to do | Needs a cluster of ≥4 entries occupying ≥20% of the ~4,000-character prompt budget |
 | An entry disappeared from the prompt after `apply` | It was archived under `.data/memory/evolution/archive/<skill>/`; use `phase: "restore"` to bring it back |
 | Todo card not updating | Is the Todos tool enabled? Did the model call `todos`? |
-| Timer did not fire | Is the app running? Does `timers.json` exist? Was the session deleted? |
+| Timer did not fire | Is the app running? Does `<workspace>/.data/timers.json` exist? Was the session deleted? Did the workspace switch since it was set? |
 | Timer fired in another session | Normal; use **Insert into input** in the notice |
 | Duplicate timers | Call `timer_list` first, then `timer_set` |
 | Model keeps sleeping/polling | Enable the Timer tool and emphasize using a timer instead of `sleep` |

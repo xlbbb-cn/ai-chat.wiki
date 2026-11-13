@@ -1,6 +1,8 @@
 **English** · [简体中文](简体中文) · [中文版：更新](更新)
 
-AI Chat checks GitHub Releases for this repository. It does not replace files automatically; it points you at the matching installer and lets you download and run it.
+Rabbit Chat Studio checks GitHub Releases for this repository. It does not replace files automatically; it points you at the matching installer and lets you download and run it.
+
+> Builds installed from the Microsoft Store do not use this channel: the Store updates them, and the in-app check always reports "up to date". See [Microsoft Store build](#microsoft-store-build) below.
 
 ## In-app check
 
@@ -47,8 +49,9 @@ Behavior:
 
 ### Windows
 
-- download `AI-Chat-Windows-x64-setup.exe` and install over the old version;
-- or `winget upgrade Leonard.AIChat` when the manifest is available.
+- download `Rabbit-Chat-Studio-Windows-x64-setup.exe` and install over the old version;
+- or `winget upgrade XLBBB.RabbitChatStudio` when the manifest is available.
+- The Store build should use neither: let the Store update it.
 
 ### macOS
 
@@ -60,11 +63,21 @@ Behavior:
 - AppImage: replace the old file and `chmod +x`;
 - `.deb` / `.rpm`: upgrade with the package manager.
 
+## Microsoft Store build
+
+The build installed from the Microsoft Store is an MSIX package, and the Store owns its updates:
+
+- the Store updates it in the background — no installer to download, and your workspace data is untouched;
+- **Settings → About & Updates → Check for updates** always reports "up to date": `is_store_packaged()` in `update.rs` short-circuits as soon as the executable path contains `\WindowsApps\`, so nobody is pointed at a second GitHub install;
+- to pull a new version immediately: open Microsoft Store → **Library** → **Get updates**, or reopen <https://apps.microsoft.com/detail/9MV82J9G95GS>;
+- the Store build and the GitHub installer build do **not** share their app config (MSIX redirects `%APPDATA%` into `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\`), so do not alternate between them expecting one profile; `.data/chat.db` inside your workspace is the same file for both.
+
 ## Why an update may not appear
 
 | Reason | Explanation |
 | --- | --- |
 | Already latest | The panel says "You are on the latest published version" |
+| Installed from the Store | The Store updates it, and the in-app check always says "up to date"; use Microsoft Store → Library → Get updates |
 | Release is a draft | `GET /releases` never returns drafts; publish it first |
 | Only pre-releases | Turn on **Include pre-release versions** |
 | No asset for your platform | The panel says so; download from the Release page manually |

@@ -1,12 +1,12 @@
 **English** · [简体中文](简体中文)
 
-![AI Chat — big models plan, local tools execute](https://raw.githubusercontent.com/xlbbb-cn/ai-chat/main/docs/banner.png)
+![Rabbit Chat Studio — big models plan, local tools execute](https://raw.githubusercontent.com/xlbbb-cn/ai-chat/main/docs/banner.png)
 
 **Turn any OpenAI-compatible model into a workspace-aware desktop agent — Skills, tools, sub-agents, and a local, auditable request log.**
 
-AI Chat is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
+Rabbit Chat Studio is a Tauri 2 + Rust + React desktop client. It is not tied to a model vendor: any endpoint that speaks the OpenAI Chat Completions API can be used. Beyond chat, it gives the agent a real workspace: skills, files, commands, memory, todos, timers, MCP servers and sub-agents all operate inside one directory boundary, and every request and tool call is recorded locally.
 
-> This Wiki documents **AI Chat v2.9.5**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
+> This Wiki documents **Rabbit Chat Studio v2.9.5**. The English pages are primary; the [Simplified Chinese wiki](简体中文) is a full translation.
 
 Typical use cases:
 
@@ -17,9 +17,9 @@ Typical use cases:
 
 ## 5-minute quick start
 
-1. **Install and launch**: download the installer for your platform from [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest). On macOS, right-click the app → Open the first time.
+1. **Install and launch**: on Windows, the [Microsoft Store listing](https://apps.microsoft.com/detail/9MV82J9G95GS) installs and updates it for you; otherwise download the installer for your platform from [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest). On macOS, right-click the app → Open the first time.
 2. **Configure a model**: open **Settings → API & Model**, enter the base URL and API key, click **Fetch Models From API**, pick a model and save.
-3. **Choose a workspace**: open **Settings → Workspace & Profiles** and select your project directory. AI Chat creates a hidden `.data/` folder there for chats, skills, memory and todos.
+3. **Choose a workspace**: open **Settings → Workspace & Profiles** and select your project directory. Rabbit Chat Studio creates a hidden `.data/` folder there for chats, skills, memory and todos.
 4. **Start chatting**: type a message and press Enter; Shift+Enter inserts a newline. Enable tools from the **Tools** panel when you want the model to act on local files or run commands.
 
 See [Quick Start](Quick-Start) for the full first-run walkthrough.
@@ -48,11 +48,11 @@ See [Quick Start](Quick-Start) for the full first-run walkthrough.
 | Code structure, commands, CI, roadmap | [Development and Architecture](Development-and-Architecture) |
 | Something is broken | [FAQ](FAQ) |
 
-## Why AI Chat
+## Why Rabbit Chat Studio
 
-Chat is the easy part. AI Chat focuses on three things that are easy to miss: giving the agent a real workspace, giving it usable local tools, and keeping an auditable record of every call — without imposing a persona.
+Chat is the easy part. Rabbit Chat Studio focuses on three things that are easy to miss: giving the agent a real workspace, giving it usable local tools, and keeping an auditable record of every call — without imposing a persona.
 
-| Capability | **AI Chat** | Cherry Studio | Chatbox | LM Studio |
+| Capability | **Rabbit Chat Studio** | Cherry Studio | Chatbox | LM Studio |
 | --- | :---: | :---: | :---: | :---: |
 | **Skill sandbox** — one skill root per workspace (`.data/skills`), root pinned to its `SKILL.md` | ✅ | ◐ agent workspaces | — | — |
 | **Self-evolution** — the assistant installs/edits/deletes its own skills and keeps verified facts in a dedicated memory scope | ✅ | — | — | — |
@@ -68,7 +68,7 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 
 | README section | Wiki page |
 | --- | --- |
-| Why AI Chat / Introduction | This page |
+| Why Rabbit Chat Studio / Introduction | This page |
 | Core Features → Chat | [Interface and Chat](Interface-and-Chat), [Sessions and History](Sessions-and-History) |
 | Core Features → Sub-Agent Orchestration | [Sub-Agents](Sub-Agents) |
 | Core Features → Skill System | [Skills](Skills) |
@@ -89,7 +89,7 @@ Chat is the easy part. AI Chat focuses on three things that are easy to miss: gi
 
 The core intent: reason from first principles, return freedom to the user (tools, LLM API, prompts), and keep the interface minimal and professional.
 
-AI Chat reduces a desktop agent to four irreducible problems: how to reliably obtain model output, how to let the model act on the local world, how to draw clear risk boundaries, and how to keep everything reproducible and debuggable.
+Rabbit Chat Studio reduces a desktop agent to four irreducible problems: how to reliably obtain model output, how to let the model act on the local world, how to draw clear risk boundaries, and how to keep everything reproducible and debuggable.
 
 - **Minimal dependency closure**: model calls go through OpenAI-compatible APIs, so there is no vendor lock-in.
 - **Capabilities decoupled from permissions**: chat works by default; tools are opt-in; skills can narrow them further.
@@ -109,6 +109,7 @@ In one sentence: **the model handles cognition and planning, local tools handle 
 ## Links
 
 - Repository: <https://github.com/xlbbb-cn/ai-chat>
+- Microsoft Store: <https://apps.microsoft.com/detail/9MV82J9G95GS> (Store ID `9MV82J9G95GS`)
 - Latest release: <https://github.com/xlbbb-cn/ai-chat/releases/latest>
 - Issues: <https://github.com/xlbbb-cn/ai-chat/issues>
-- License: GPL-2.0-only (see `LICENSE` in the repository)
+- License: MIT (see `LICENSE` in the repository)

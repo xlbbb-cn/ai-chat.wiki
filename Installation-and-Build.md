@@ -6,39 +6,39 @@ This page has two parts: installing/upgrading for end users, and running, checki
 
 ### Windows
 
-The recommended option is the NSIS installer from GitHub Releases:
+Two options:
 
-1. Open [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest).
-2. Download `AI-Chat-Windows-x64-setup.exe`.
-3. Run the installer and follow the wizard.
-4. Alternatively, use the `.msi`.
+1. **Microsoft Store (recommended)**: open <https://apps.microsoft.com/detail/9MV82J9G95GS> and click **Get**. The Store installs it and keeps it updated, no administrator rights needed.
+2. **NSIS installer**: open [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest), download `Rabbit-Chat-Studio-Windows-x64-setup.exe` and follow the wizard.
+
+> The Store build is an MSIX package: its app config is redirected to `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\...`, not shared with the NSIS build; the `.data` folder inside your workspace is shared. Releases ship the NSIS `-setup.exe` only — no `.msi` (a local `npm run tauri build` still produces one, for your own use).
 
 Package manager:
 
 ```powershell
-winget install Leonard.AIChat
+winget install XLBBB.RabbitChatStudio
 ```
 
 > The winget manifest is still under review; use the installer if the command fails.
 
 ### macOS
 
-- Apple Silicon: `AI-Chat-macOS-Apple-Silicon.dmg`
-- Intel: `AI-Chat-macOS-Intel.dmg`
+- Apple Silicon: `Rabbit-Chat-Studio-macOS-Apple-Silicon.dmg`
+- Intel: `Rabbit-Chat-Studio-macOS-Intel.dmg`
 
 Open the `.dmg` and drag the app into **Applications**. Builds are ad-hoc signed, so the first launch requires right-click → **Open**, or **System Settings → Privacy & Security → Open Anyway**.
 
 ### Linux
 
-- Universal: `AI-Chat-Linux-x86_64.AppImage`
+- Universal: `Rabbit-Chat-Studio-Linux-x86_64.AppImage`
 
   ```bash
-  chmod +x AI-Chat-Linux-x86_64.AppImage
-  ./AI-Chat-Linux-x86_64.AppImage
+  chmod +x Rabbit-Chat-Studio-Linux-x86_64.AppImage
+  ./Rabbit-Chat-Studio-Linux-x86_64.AppImage
   ```
 
-- Debian/Ubuntu: `.deb`, `sudo apt install ./AI-Chat-*.deb`
-- Fedora/RHEL: `.rpm`, `sudo rpm -i AI-Chat-*.rpm`
+- Debian/Ubuntu: `.deb`, `sudo apt install ./Rabbit-Chat-Studio-*.deb`
+- Fedora/RHEL: `.rpm`, `sudo rpm -i Rabbit-Chat-Studio-*.rpm`
 
 ### Upgrading
 

@@ -1,4 +1,4 @@
-**AI Chat Wiki**
+**Rabbit Chat Studio Wiki**
 
 **Get started**
 - [Home](Home)

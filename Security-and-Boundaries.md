@@ -1,6 +1,6 @@
 **English** · [简体中文](简体中文) · [中文版：安全与边界](安全与边界)
 
-AI Chat tools have real system permissions. The goal of the boundary design is not "make the model absolutely safe", but to make **what it can do, what it did, and why it was rejected** visible.
+Rabbit Chat Studio tools have real system permissions. The goal of the boundary design is not "make the model absolutely safe", but to make **what it can do, what it did, and why it was rejected** visible.
 
 ## Threat model
 
@@ -172,4 +172,4 @@ Recommendations:
 - Release builds do not write `app.log`; use the Interaction Monitor and MCP logs.
 - `config.json` / `mcp_servers.json` secrets are not stored in the OS keychain.
 
-For stronger isolation, run AI Chat in a VM/container, mount only the project directory, and keep MCP/CLI in the same isolated environment.
+For stronger isolation, run Rabbit Chat Studio in a VM/container, mount only the project directory, and keep MCP/CLI in the same isolated environment.

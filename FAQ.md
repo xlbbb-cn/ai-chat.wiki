@@ -7,6 +7,8 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Symptom | Cause / fix |
 | --- | --- |
 | macOS says the developer cannot be verified | Builds are ad-hoc signed. Right-click → **Open**, or allow it in **System Settings → Privacy & Security** |
+| Store build and installer build have separate settings | MSIX redirects `%APPDATA%` into `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\`, so each build keeps its own config; `.data` inside the workspace is still shared. Copy the old config into the new folder when switching |
+| The Store build never shows "new version available" | By design: the Store updates it, and `is_store_packaged()` makes the in-app check answer "up to date". Use Microsoft Store → **Library → Get updates** |
 | Windows says WebView2 is missing | Install the Microsoft Edge WebView2 Runtime |
 | Linux AppImage does nothing on double-click | `chmod +x` and run it from a terminal to see the error |
 | Linux is missing WebKitGTK | Install the Tauri 2 dependencies such as `libwebkit2gtk-4.1-dev` |
@@ -164,7 +166,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 
 When filing an issue, include:
 
-- AI Chat version (**Settings → About & Updates**);
+- Rabbit Chat Studio version (**Settings → About & Updates**);
 - OS and architecture;
 - reproduction steps and expected/actual results;
 - screenshots;

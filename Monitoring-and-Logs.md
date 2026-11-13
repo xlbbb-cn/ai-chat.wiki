@@ -1,6 +1,6 @@
 **English** · [简体中文](简体中文) · [中文版：监控与日志](监控与日志)
 
-AI Chat records model requests and tool calls locally, so you can answer "why did the model say that" and "what did the tool actually do". There are three surfaces: the Interaction Monitor, the Agent Mission Monitor and diagnostic logs.
+Rabbit Chat Studio records model requests and tool calls locally, so you can answer "why did the model say that" and "what did the tool actually do". There are three surfaces: the Interaction Monitor, the Agent Mission Monitor and diagnostic logs.
 
 ## Interaction Monitor
 
@@ -119,6 +119,7 @@ Location:
 
 Notes:
 
+- Under the Microsoft Store (MSIX) build, Windows redirects this path to `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\Roaming\com.leonard.aichat\app.log`.
 - Only **debug builds** (`cargo` / `tauri dev`) write it; release builds disable it by default.
 - **Settings → Runtime & Debug → Log output** selects file vs terminal (`println`); debug builds only.
 - It contains startup, config apply, workspace switch, MCP start, auto-accept, context compression and request success/failure.

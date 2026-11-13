@@ -9,7 +9,7 @@ The app uses a frameless window with a custom title bar:
 - The left side shows the current workspace folder name with a thin red underline.
 - The middle is the drag region (`data-tauri-drag-region`); double-click maximizes/restores.
 - The right side has the `⋯` menu and window controls (left on macOS, right on Windows/Linux).
-- The `⋯` menu contains: open app data directory, open workspace directory, open deliverables folder (the sub-agent exchange area `.data/tmp`), export profile, restore profile, Markdown editor, About AI Chat.
+- The `⋯` menu contains: open app data directory, open workspace directory, open deliverables folder (the sub-agent exchange area `.data/tmp`), export profile, restore profile, Markdown editor, About Rabbit Chat Studio.
 - On macOS the app additionally shows the native menu bar (File / Edit / Tools / About). On Windows and Linux no native menu bar is drawn — the title-bar `⋯` menu above is the only menu, and the webview handles the clipboard shortcuts natively.
 - An empty chat (no messages yet) shows a hopping smiley face.
 
@@ -196,7 +196,7 @@ See [Memory, Todos and Timers](Memory-Todos-and-Timers).
 
 ## Prompt ownership
 
-AI Chat does not inject a default persona. `config.system_message` is your base prompt; the request only appends the minimum runtime guidance:
+Rabbit Chat Studio does not inject a default persona. `config.system_message` is your base prompt; the request only appends the minimum runtime guidance:
 
 - OS information;
 - explicit invocation syntax (`{tool:...}`, `{mcp:...}`, `{skill:...}`);

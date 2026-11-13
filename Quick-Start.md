@@ -4,42 +4,53 @@ This page takes you from "just downloaded" to "the model can answer, and it know
 
 ## 1. Install
 
+### Microsoft Store (Windows, recommended)
+
+Open <https://apps.microsoft.com/detail/9MV82J9G95GS> (Store ID `9MV82J9G95GS`) and click **Get**; the protocol link
+`ms-windows-store://pdp/?productid=9MV82J9G95GS` opens the Store page directly.
+
+The Store build is an MSIX package: the Store installs it and keeps it updated, it needs neither administrator rights nor a manual WebView2 install (Windows 10 2004+ / Windows 11 required). Two differences from the GitHub installer build:
+
+- Its app config is redirected to `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\Roaming\com.leonard.aichat`, so it is **not shared** with the installer build; the `.data` folder inside your workspace is shared by both.
+- The in-app update check answers "up to date" for the Store build — version updates come from the Store (see [Updates](Updates)).
+
 ### From the GitHub Release
 
 Open [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest) and pick your platform:
 
 | Platform | File |
 | --- | --- |
-| Windows | `AI-Chat-Windows-x64-setup.exe` (NSIS) or `.msi` |
-| macOS Apple Silicon | `AI-Chat-macOS-Apple-Silicon.dmg` |
-| macOS Intel | `AI-Chat-macOS-Intel.dmg` |
-| Linux x86_64 | `AI-Chat-Linux-x86_64.AppImage`, `.deb` or `.rpm` |
+| Windows | `Rabbit-Chat-Studio-Windows-x64-setup.exe` (NSIS) |
+| macOS Apple Silicon | `Rabbit-Chat-Studio-macOS-Apple-Silicon.dmg` |
+| macOS Intel | `Rabbit-Chat-Studio-macOS-Intel.dmg` |
+| Linux x86_64 | `Rabbit-Chat-Studio-Linux-x86_64.AppImage`, `.deb` or `.rpm` |
 
 ### Package managers
 
 ```powershell
 # Windows
-winget install Leonard.AIChat
+winget install XLBBB.RabbitChatStudio
 ```
 
 ```bash
 # macOS (Homebrew)
-brew install --cask ai-chat
+brew install --cask rabbit-chat-studio
 
 # or Scoop
-scoop install ai-chat
+scoop install rabbit-chat-studio
 ```
 
 > As of October 2026 the winget manifest is still under review ([winget-pkgs#458061](https://github.com/microsoft/winget-pkgs/pull/458061)), and the Homebrew/Scoop manifests are not published yet. Use the installers above if the commands cannot find the package.
 
 ### First-launch notes
 
+- **Microsoft Store build**: nothing extra to do; it works on first launch. If you previously used the installer build you will see a "first run", because the two keep separate configs.
 - **macOS**: builds are ad-hoc signed (no Apple Developer certificate). Right-click the app → **Open**, or use **System Settings → Privacy & Security → Open Anyway**.
 - **Linux AppImage**: make it executable first.
 
   ```bash
-  chmod +x AI-Chat-Linux-x86_64.AppImage
-  ./AI-Chat-Linux-x86_64.AppImage
+  chmod +x Rabbit-Chat-Studio-Linux-x86_64.AppImage
+  ./Rabbit-Chat-Studio-Linux-x86_64.AppImage
   ```
 
 - **Windows**: if WebView2 is missing, install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If you build from source and hit GNU linker errors, switch to the MSVC toolchain.

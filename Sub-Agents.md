@@ -2,7 +2,7 @@
 
 Sub-agents split work out: the main agent understands the request, plans and writes the final answer; sub-agents run tools, read code, drive a CLI or call a remote endpoint.
 
-AI Chat supports three runtimes:
+Rabbit Chat Studio supports three runtimes:
 
 | Type | Where it runs | Good for |
 | --- | --- | --- |

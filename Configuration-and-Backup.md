@@ -1,6 +1,6 @@
 **English** · [简体中文](简体中文) · [中文版：配置与备份](配置与备份)
 
-AI Chat configuration has two layers:
+Rabbit Chat Studio configuration has two layers:
 
 - **Application-level**: `config.json`, `mcp_servers.json`, `sub_agents.json`, `profiles.json` in the OS app data directory.
 - **Workspace-level**: `<workspace>/.data/` with the chat database, skills, memory, todos, timers, skill status, the `run_cmd` script library and the workspace MCP roster.

@@ -1,6 +1,6 @@
 **English** · [简体中文](简体中文) · [中文版：提示词与上下文](提示词与上下文)
 
-AI Chat does not inject a default persona and does not silently rewrite your system message. `config.system_message` is the base of the request; the app only appends the minimum runtime guidance. This page explains what is appended, how context is measured and when it is compressed.
+Rabbit Chat Studio does not inject a default persona and does not silently rewrite your system message. `config.system_message` is the base of the request; the app only appends the minimum runtime guidance. This page explains what is appended, how context is measured and when it is compressed.
 
 ## What the system prompt contains
 

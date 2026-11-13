@@ -263,7 +263,7 @@ From the README:
 
 ## License
 
-**GNU General Public License v2.0 only (GPL-2.0-only)**. See `LICENSE` in the repository.
+**MIT**. See `LICENSE` in the repository.
 
 ## Related documents
 

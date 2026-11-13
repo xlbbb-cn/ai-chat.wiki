@@ -1,13 +1,13 @@
 **English** · [简体中文](简体中文) · [中文版：工作区与本地数据](工作区与本地数据)
 
-The workspace is AI Chat's core boundary: skills, memory, todos, chat history and the relative paths used by file tools all resolve against it. Switching the workspace switches the whole state.
+The workspace is Rabbit Chat Studio's core boundary: skills, memory, todos, chat history and the relative paths used by file tools all resolve against it. Switching the workspace switches the whole state.
 
 ## What a workspace is
 
 - A normal directory on disk, usually your project root.
 - File tools, command execution, CLI sub-agents and stdio MCP servers start there.
 - The app creates a hidden `.data/` folder inside it for workspace-level state.
-- The title bar shows the folder name with a thin red underline; the native window title is `AI Chat — <full path>`.
+- The title bar shows the folder name with a thin red underline; the native window title is `Rabbit Chat Studio — <full path>`.
 - Title-bar `⋯` → **Open workspace directory** reveals it in the file manager.
 
 ## Default location and changing it
@@ -26,6 +26,8 @@ App data directories:
 | Windows | `%APPDATA%\com.leonard.aichat\` (Roaming) |
 | macOS | `~/Library/Application Support/com.leonard.aichat/` |
 | Linux | `~/.local/share/com.leonard.aichat/` |
+
+> A build installed from the Microsoft Store is an MSIX package, so Windows redirects the Windows path above to `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\Roaming\com.leonard.aichat\`. The Store build and the GitHub installer build therefore **cannot see each other's app config**, while the workspace `.data` folder stays shared — switching install method looks like a first launch.
 
 **Reset** clears `config.workspace_dir` and returns to the default workspace. In a shadow window (see [Multiple windows](Configuration-and-Backup)) the reset returns to that window's own fork, never the shared default workspace.
 

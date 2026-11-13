@@ -148,7 +148,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | New version not shown | Draft not published; pre-release toggle; no platform asset; network |
 | Download fails | Asset still uploading; proxy; download manually from the Release page |
 | Installer will not run | macOS right-click Open; Windows SmartScreen; Linux execute permission |
-| winget version is behind | Manifest review/sync delay; use the Release installer |
+| Want to install with winget | No package-manager build yet (winget / Homebrew / Scoop); use the Microsoft Store or the Release installer |
 | Config lost after update | Check install method/user directory; updates should not delete app data |
 
 ## Build and release
@@ -160,7 +160,7 @@ Look up the symptom. Each entry gives the most likely cause first, then the next
 | Linux missing WebKitGTK | Install Tauri 2 dependencies |
 | CI fails: tag is not newest | The pushed tag must be the newest tag |
 | CI does not publish | Manual `workflow_dispatch` is a smoke test; check permissions/secrets |
-| winget not submitted | `WINGET_TOKEN`, fork, NSIS asset upload completion |
+| winget not submitted | The package is not accepted into winget-pkgs yet, or `WINGET_TOKEN` / fork is missing; the workflow is inactive for now |
 
 ## Collecting debug information
 

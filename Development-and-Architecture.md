@@ -240,7 +240,7 @@ npm run sync-version:bump-patch
 
 3. `.github/workflows/release.yml` builds on 4 runners.
 4. The first platform publishes the Release; the rest upload afterwards.
-5. `winget.yml` waits for the NSIS installer and submits it to winget-pkgs.
+5. `winget.yml` is inactive for now: it submits only once the package is accepted into `winget-pkgs` and `WINGET_TOKEN` exists.
 
 See [Installation and Build](Installation-and-Build).
 

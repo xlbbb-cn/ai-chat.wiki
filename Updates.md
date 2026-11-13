@@ -50,8 +50,7 @@ Behavior:
 ### Windows
 
 - download `Rabbit-Chat-Studio-Windows-x64-setup.exe` and install over the old version;
-- or `winget upgrade XLBBB.RabbitChatStudio` when the manifest is available.
-- The Store build should use neither: let the Store update it.
+- The Store build should not use this: let the Store update it.
 
 ### macOS
 
@@ -82,7 +81,6 @@ The build installed from the Microsoft Store is an MSIX package, and the Store o
 | Only pre-releases | Turn on **Include pre-release versions** |
 | No asset for your platform | The panel says so; download from the Release page manually |
 | Network/proxy blocks the GitHub API | Check the connection; the app shows the error |
-| winget not synced yet | The winget manifest is submitted by a separate workflow and usually lags |
 
 ## Release and versioning (maintainers)
 
@@ -90,7 +88,7 @@ The build installed from the Microsoft Store is an MSIX package, and the Store o
 - Pushing a `v*` tag triggers `.github/workflows/release.yml` and builds Windows/macOS/Linux in parallel.
 - Releases are published with `releaseDraft: false`: visible as soon as the first platform finishes; remaining installers upload afterwards.
 - macOS builds are ad-hoc signed and not notarized.
-- Each published release submits its NSIS installer to `microsoft/winget-pkgs` via `.github/workflows/winget.yml`.
+- `.github/workflows/winget.yml` is kept but inactive: it only submits once the package is accepted into `microsoft/winget-pkgs` and `WINGET_TOKEN` exists.
 
 See [Installation and Build](Installation-and-Build).
 
@@ -101,6 +99,6 @@ See [Installation and Build](Installation-and-Build).
 | Update offered but download fails | Network/proxy; assets may still be uploading; download manually |
 | Downloaded but cannot run | macOS right-click Open; Windows SmartScreen; Linux execute permission |
 | Config lost after update | Config lives in app data and should survive; check user/install method |
-| winget version is behind | Manifest review/sync delay; use the Release installer |
+| Want to install with winget | No package-manager build yet (winget / Homebrew / Scoop); use the Store build or the Release installer |
 | Do not want automatic checks | Turn off startup checking; manual checks still work |
 | Pre-release not visible | Enable **Include pre-release versions**; drafts stay invisible |

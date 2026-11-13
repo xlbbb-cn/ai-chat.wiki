@@ -25,22 +25,9 @@ Open [Latest release](https://github.com/xlbbb-cn/ai-chat/releases/latest) and p
 | macOS Intel | `Rabbit-Chat-Studio-macOS-Intel.dmg` |
 | Linux x86_64 | `Rabbit-Chat-Studio-Linux-x86_64.AppImage`, `.deb` or `.rpm` |
 
-### Package managers
+### Package managers (not available yet)
 
-```powershell
-# Windows
-winget install XLBBB.RabbitChatStudio
-```
-
-```bash
-# macOS (Homebrew)
-brew install --cask rabbit-chat-studio
-
-# or Scoop
-scoop install rabbit-chat-studio
-```
-
-> As of October 2026 the winget manifest is still under review ([winget-pkgs#458061](https://github.com/microsoft/winget-pkgs/pull/458061)), and the Homebrew/Scoop manifests are not published yet. Use the installers above if the commands cannot find the package.
+There is no package-manager channel yet: the winget, Homebrew and Scoop manifests are not published, so `winget install`, `brew install --cask` and `scoop install` cannot find the package. Use the Microsoft Store or the GitHub Release installer above; the commands will be added here once the manifests exist.
 
 ### First-launch notes
 

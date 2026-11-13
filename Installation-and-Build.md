@@ -13,13 +13,7 @@ Two options:
 
 > The Store build is an MSIX package: its app config is redirected to `%LOCALAPPDATA%\Packages\XLBBB.RabbitChatStudio\LocalCache\...`, not shared with the NSIS build; the `.data` folder inside your workspace is shared. Releases ship the NSIS `-setup.exe` only — no `.msi` (a local `npm run tauri build` still produces one, for your own use).
 
-Package manager:
-
-```powershell
-winget install XLBBB.RabbitChatStudio
-```
-
-> The winget manifest is still under review; use the installer if the command fails.
+Package managers (not available yet): the winget, Homebrew and Scoop manifests are not published, so `winget install` / `brew install --cask` / `scoop install` cannot find the package — use the two options above.
 
 ### macOS
 
@@ -194,7 +188,7 @@ Behavior:
 - **The tag drives the version**: the workflow fails fast if the pushed tag is not the newest tag.
 - **The release is published, not a draft**: `releaseDraft: false`; the Release becomes visible as soon as the first platform finishes, and remaining assets upload afterwards.
 - **macOS is ad-hoc signed**: `APPLE_SIGNING_IDENTITY='-'`; replace with real signing/notarization secrets for distribution.
-- **winget submission**: `.github/workflows/winget.yml` waits for the NSIS `-setup.exe` and submits it to `microsoft/winget-pkgs` via `winget-releaser`. Requires the `WINGET_TOKEN` secret and a `winget-pkgs` fork under `xlbbb-cn`.
+- **winget submission (inactive)**: `.github/workflows/winget.yml` is kept, but the package is not accepted into `microsoft/winget-pkgs` yet; it submits only after `WINGET_TOKEN` and a fork exist.
 - **CI does not use the China mirror**: the workflow runs `rm -f .cargo/config.toml`.
 - **Drafts are invisible to the update check**: `GET /releases` never returns drafts.
 

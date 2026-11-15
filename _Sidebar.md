@@ -1,31 +1,39 @@
-**Rabbit Chat Studio Wiki**
+### [文档站点 / Docs site](https://xlbbb-cn.github.io/ai-chat/wiki/)
 
-**Get started**
-- [Home](Home)
-- [Quick Start](Quick-Start)
-- [Installation and Build](Installation-and-Build)
+- [中文文档](https://xlbbb-cn.github.io/ai-chat/wiki/)
+- [English docs](https://xlbbb-cn.github.io/ai-chat/wiki/en/)
 
-**Core features**
-- [Interface and Chat](Interface-and-Chat)
-- [Sessions and History](Sessions-and-History)
-- [Workspace and Data](Workspace-and-Data)
-- [Skills](Skills)
-- [Tools Overview](Tools-Overview)
-- [Files and Commands](Files-and-Commands)
-- [Memory, Todos and Timers](Memory-Todos-and-Timers)
-- [MCP Servers](MCP-Servers)
-- [Sub-Agents](Sub-Agents)
+**入门**
 
-**Operations**
-- [Prompts and Context](Prompts-and-Context)
-- [Configuration and Backup](Configuration-and-Backup)
-- [Monitoring and Logs](Monitoring-and-Logs)
-- [Updates](Updates)
-- [Security and Boundaries](Security-and-Boundaries)
+- [首页](https://xlbbb-cn.github.io/ai-chat/wiki/index.html)
+- [快速开始](https://xlbbb-cn.github.io/ai-chat/wiki/quick-start.html)
+- [安装与构建](https://xlbbb-cn.github.io/ai-chat/wiki/installation-and-build.html)
 
-**Developer**
-- [Development and Architecture](Development-and-Architecture)
-- [FAQ](FAQ)
+**核心能力**
 
-**Language**
-- [简体中文](简体中文)
+- [界面与聊天](https://xlbbb-cn.github.io/ai-chat/wiki/interface-and-chat.html)
+- [会话与历史](https://xlbbb-cn.github.io/ai-chat/wiki/sessions-and-history.html)
+- [工作区与数据](https://xlbbb-cn.github.io/ai-chat/wiki/workspace-and-data.html)
+- [技能](https://xlbbb-cn.github.io/ai-chat/wiki/skills.html)
+- [工具总览](https://xlbbb-cn.github.io/ai-chat/wiki/tools-overview.html)
+- [文件与命令](https://xlbbb-cn.github.io/ai-chat/wiki/files-and-commands.html)
+- [记忆、待办与定时器](https://xlbbb-cn.github.io/ai-chat/wiki/memory-todos-and-timers.html)
+- [MCP 服务器](https://xlbbb-cn.github.io/ai-chat/wiki/mcp-servers.html)
+- [子智能体](https://xlbbb-cn.github.io/ai-chat/wiki/sub-agents.html)
+
+**运维与边界**
+
+- [提示词与上下文](https://xlbbb-cn.github.io/ai-chat/wiki/prompts-and-context.html)
+- [配置与备份](https://xlbbb-cn.github.io/ai-chat/wiki/configuration-and-backup.html)
+- [监控与日志](https://xlbbb-cn.github.io/ai-chat/wiki/monitoring-and-logs.html)
+- [更新](https://xlbbb-cn.github.io/ai-chat/wiki/updates.html)
+- [安全与边界](https://xlbbb-cn.github.io/ai-chat/wiki/security-and-boundaries.html)
+
+**开发者**
+
+- [开发与架构](https://xlbbb-cn.github.io/ai-chat/wiki/development-and-architecture.html)
+- [常见问题](https://xlbbb-cn.github.io/ai-chat/wiki/faq.html)
+
+---
+
+<sub>内容维护在 [docs/wiki/](https://github.com/xlbbb-cn/ai-chat/tree/main/docs/wiki) · v3.3.3</sub>

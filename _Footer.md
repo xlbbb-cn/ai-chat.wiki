@@ -1,1 +1,1 @@
-Rabbit Chat Studio · [English](Home) · [简体中文](简体中文) · [GitHub](https://github.com/xlbbb-cn/ai-chat) · [Releases](https://github.com/xlbbb-cn/ai-chat/releases) · [Issues](https://github.com/xlbbb-cn/ai-chat/issues) · MIT
+文档已迁移到 **<https://xlbbb-cn.github.io/ai-chat/wiki/>** · 内容维护在 [xlbbb-cn/ai-chat](https://github.com/xlbbb-cn/ai-chat) 的 `docs/wiki/`，本 Wiki 仅作跳转。
